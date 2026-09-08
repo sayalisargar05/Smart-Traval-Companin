@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Tickets — Traveller</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+:root {
+
+    --cyan:#2ec8f2;
+    --blue:#3d7bf5;
+
+    --bg:#05070d;
+
+    --card:#111826;
+    --card-soft:#0d1320;
+
+    --line:#1f2938;
+
+    --text:#f2f5fa;
+
+    --slate:#7c8aa3;
+
+    --danger:#ff6767;
+
+    --gradient:
+        linear-gradient(
+            135deg,
+            var(--blue),
+            var(--cyan)
+        );
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+
+    margin:0;
+
+    font-family:
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+
+    background:
+
+        radial-gradient(
+            circle at 15% 0%,
+            rgba(46,200,242,0.10),
+            transparent 45%
+        ),
+
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(61,123,245,0.10),
+            transparent 40%
+        ),
+
+        var(--bg);
+
+    color:var(--text);
+
+    padding:
+        24px 16px 60px;
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+}
+
+.app {
+
+    width:100%;
+
+    max-width:460px;
+}
+
+/* TOP BAR */
+
+.topbar {
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    margin-bottom:24px;
+}
+
+.back {
+
+    width:36px;
+
+    height:36px;
+
+    border-radius:12px;
+
+    background:var(--card);
+
+    border:1px solid var(--line);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    color:var(--slate);
+
+    cursor:pointer;
+
+    text-decoration:none;
+}
+
+.back:hover {
+
+    border-color:var(--cyan);
+
+    color:var(--cyan);
+}
+
+.back svg {
+
+    width:18px;
+
+    height:18px;
+}
+
+.topbar h2 {
+
+    margin:0;
+
+    font-size:18px;
+
+    font-weight:700;
+}
+
+/* PAGE TITLE */
+
+.page-title {
+
+    margin-bottom:18px;
+}
+
+.page-title h1 {
+
+    font-size:24px;
+
+    margin:0 0 5px;
+}
+
+.page-title p {
+
+    margin:0;
+
+    color:var(--slate);
+
+    font-size:12.5px;
+}
+
+/* EMPTY */
+
+.empty {
+
+    background:var(--card);
+
+    border:1px dashed var(--line);
+
+    border-radius:18px;
+
+    padding:35px 20px;
+
+    text-align:center;
+
+    color:var(--slate);
+
+    font-size:13px;
+}
+
+.empty-icon {
+
+    font-size:38px;
+
+    margin-bottom:12px;
+}
+
+/* TICKET */
+
+.ticket-card {
+
+    background:var(--card);
+
+    border:1px solid var(--line);
+
+    border-radius:20px;
+
+    padding:18px;
+
+    margin-bottom:16px;
+
+    box-shadow:
+        0 18px 40px rgba(0,0,0,0.3);
+}
+
+/* FLIGHT CARD */
+
+.ticket-card.flight-card {
+
+    border-color:rgba(46,200,242,0.25);
+
+}
+
+/* HEADER */
+
+.ticket-header {
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:14px;
+}
+
+.ticket-type {
+
+    display:inline-flex;
+
+    align-items:center;
+
+    gap:7px;
+
+    background:var(--gradient);
+
+    color:#04101a;
+
+    padding:5px 10px;
+
+    border-radius:20px;
+
+    font-size:11px;
+
+    font-weight:800;
+}
+
+.ticket-id {
+
+    font-size:11px;
+
+    color:var(--cyan);
+
+    font-weight:700;
+}
+
+/* ROUTE */
+
+.route {
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    margin-bottom:16px;
+}
+
+.station {
+
+    width:42%;
+}
+
+.station.to {
+
+    text-align:right;
+}
+
+.station-label {
+
+    color:var(--slate);
+
+    font-size:10px;
+
+    text-transform:uppercase;
+
+    letter-spacing:.7px;
+
+    font-weight:700;
+}
+
+.station-name {
+
+    font-size:15px;
+
+    font-weight:800;
+
+    margin-top:4px;
+}
+
+.route-arrow {
+
+    color:var(--cyan);
+
+    font-size:18px;
+
+    text-align:center;
+}
+
+/* DETAILS */
+
+.details {
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:13px;
+
+    padding-top:14px;
+
+    border-top:1px dashed var(--line);
+
+    margin-top:8px;
+}
+
+.detail label {
+
+    display:block;
+
+    color:var(--slate);
+
+    font-size:10px;
+
+    text-transform:uppercase;
+
+    letter-spacing:.5px;
+
+    font-weight:700;
+}
+
+.detail span {
+
+    display:block;
+
+    margin-top:3px;
+
+    font-size:13px;
+
+    font-weight:700;
+}
+
+/* FLIGHT INFORMATION */
+
+.flight-airline {
+
+    margin-top:15px;
+
+    padding:11px 12px;
+
+    border-radius:12px;
+
+    background:var(--card-soft);
+
+    border:1px solid var(--line);
+
+    font-size:12px;
+
+    color:var(--slate);
+}
+
+.flight-airline strong {
+
+    color:var(--text);
+
+}
+
+/* QR */
+
+.qr-section {
+
+    display:none;
+
+    margin-top:16px;
+
+    padding-top:16px;
+
+    border-top:1px dashed var(--line);
+
+    text-align:center;
+}
+
+.qr-box {
+
+    background:#fff;
+
+    display:inline-block;
+
+    padding:12px;
+
+    border-radius:14px;
+}
+
+.qr-container {
+
+    width:150px;
+
+    height:150px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+}
+
+.qr-note {
+
+    color:var(--slate);
+
+    font-size:11px;
+
+    margin-top:10px;
+}
+
+/* ACTIONS */
+
+.actions {
+
+    display:flex;
+
+    gap:8px;
+
+    margin-top:16px;
+}
+
+.action-btn {
+
+    flex:1;
+
+    padding:10px;
+
+    border-radius:10px;
+
+    font-size:12px;
+
+    font-weight:700;
+
+    cursor:pointer;
+}
+
+.view-btn {
+
+    background:var(--card-soft);
+
+    border:1px solid var(--line);
+
+    color:var(--text);
+}
+
+.view-btn:hover {
+
+    border-color:var(--cyan);
+
+    color:var(--cyan);
+}
+
+.delete-btn {
+
+    background:rgba(255,103,103,0.08);
+
+    border:1px solid rgba(255,103,103,0.25);
+
+    color:var(--danger);
+}
+
+.delete-btn:hover {
+
+    background:rgba(255,103,103,0.15);
+}
+
+.cancel-btn {
+
+    background:rgba(255,176,32,0.10);
+
+    border:1px solid rgba(255,176,32,0.35);
+
+    color:#ffb020;
+}
+
+.cancel-btn:hover {
+
+    background:rgba(255,176,32,0.18);
+}
+
+.status-badge {
+
+    display:inline-block;
+
+    margin-left:8px;
+
+    padding:3px 9px;
+
+    border-radius:20px;
+
+    font-size:10px;
+
+    font-weight:800;
+
+    letter-spacing:.3px;
+
+    text-transform:uppercase;
+}
+
+.status-badge.confirmed {
+
+    background:rgba(63,224,160,0.12);
+
+    color:#3fe0a0;
+}
+
+.status-badge.cancelled {
+
+    background:rgba(255,103,103,0.12);
+
+    color:var(--danger);
+}
+
+.book-btn {
+
+    width:100%;
+
+    padding:14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:var(--gradient);
+
+    color:#04101a;
+
+    font-size:14px;
+
+    font-weight:800;
+
+    cursor:pointer;
+
+    margin-top:5px;
+}
+
+.book-flight-btn {
+
+    background:linear-gradient(
+        135deg,
+        #6a5cff,
+        #2ec8f2
+    );
+
+    margin-top:10px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- TOP BAR -->
+
+    <div class="topbar">
+
+        <a
+            href="/home"
+            class="back"
+            id="backBtn"
+        >
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+
+                <path
+                    d="M15 6l-6 6 6 6"
+                />
+
+            </svg>
+
+        </a>
+
+
+        <h2>
+            My Tickets
+        </h2>
+
+    </div>
+
+
+    <!-- TITLE -->
+
+    <div class="page-title">
+
+        <h1>
+            Your Tickets
+        </h1>
+
+        <p>
+            All your metro and flight bookings are stored here.
+        </p>
+
+    </div>
+
+
+    <!-- TICKETS -->
+
+    <div id="ticketsContainer"></div>
+
+
+    <!-- BOOK METRO -->
+
+    <button
+        class="book-btn"
+        id="bookMetroBtn"
+    >
+        🚇 Book Metro Ticket
+    </button>
+
+
+    <!-- BOOK FLIGHT -->
+
+    <button
+        class="book-btn book-flight-btn"
+        id="bookFlightBtn"
+    >
+        ✈️ Book Flight Ticket
+    </button>
+
+
+</div>
+
+
+<script>
+if (window.location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.createElement('div');
+    box.textContent = 'Please run this project through FastAPI at http://127.0.0.1:8000. Do not open the HTML file directly.';
+    box.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;top:12px;padding:12px 14px;border-radius:12px;background:#2b1020;color:#fff;font:600 13px Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);';
+    document.body.appendChild(box);
+  });
+}
+
+
+/* =========================================================
+   DATABASE STORAGE
+   Tickets are loaded only from FastAPI /api/tickets.
+   There is no localStorage ticket cache.
+========================================================= */
+
+async function getTickets() {
+    const response = await fetch('/api/tickets', {
+        credentials: 'include'
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.error || 'Unable to load tickets.');
+    }
+
+    return Array.isArray(data.tickets) ? data.tickets : [];
+}
+/* =========================================================
+   DATE FORMAT
+========================================================= */
+
+function formatDate(dateString) {
+
+    if (!dateString) {
+        return '-';
+    }
+
+    try {
+
+        const date =
+            new Date(
+                dateString
+            );
+
+        if (isNaN(date.getTime())) {
+            return dateString;
+        }
+
+        return date.toLocaleDateString(
+            'en-IN',
+            {
+                day:'2-digit',
+                month:'short',
+                year:'numeric'
+            }
+        );
+
+    } catch (error) {
+
+        return dateString || '-';
+
+    }
+
+}
+
+
+/* =========================================================
+   DISPLAY TICKETS
+========================================================= */
+
+async function renderTickets() {
+
+    const container =
+        document.getElementById(
+            'ticketsContainer'
+        );
+
+    let tickets = [];
+
+    try {
+        tickets = await getTickets();
+    } catch (error) {
+        console.error(error);
+        document.getElementById('ticketsContainer').innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">⚠️</div>
+                <div>Unable to load tickets.</div>
+                <div style="margin-top:6px;">${error.message}</div>
+            </div>
+        `;
+        return;
+    }
+
+
+    /* EMPTY */
+
+    if (
+        tickets.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="empty">
+
+                <div class="empty-icon">
+                    🎫
+                </div>
+
+                <div>
+                    No tickets booked yet.
+                </div>
+
+                <div style="margin-top:6px;">
+                    Book a metro or flight ticket
+                    and it will appear here.
+                </div>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    /* DISPLAY TICKETS */
+
+    container.innerHTML =
+        tickets
+            .map(
+                function(ticket, index) {
+
+                    return createTicketHTML(
+                        ticket,
+                        index
+                    );
+
+                }
+            )
+            .join('');
+
+
+    /* CREATE QR CODES */
+
+    tickets.forEach(
+        function(ticket, index) {
+
+            createQR(
+                ticket,
+                index
+            );
+
+        }
+    );
+
+
+    /* VIEW QR BUTTONS */
+
+    document
+        .querySelectorAll(
+            '.view-btn'
+        )
+        .forEach(
+            function(button) {
+
+                button.addEventListener(
+                    'click',
+                    async function() {
+
+                        const index =
+                            parseInt(
+                                button.dataset.index
+                            );
+
+                        const qrSection =
+                            document.getElementById(
+                                `qr-${index}`
+                            );
+
+
+                        if (
+                            qrSection.style.display ===
+                            'block'
+                        ) {
+
+                            qrSection.style.display =
+                                'none';
+
+                            button.textContent =
+                                'Show QR';
+
+                        } else {
+
+                            qrSection.style.display =
+                                'block';
+
+                            button.textContent =
+                                'Hide QR';
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+
+    /* CANCEL BUTTONS */
+
+    document
+        .querySelectorAll(
+            '.cancel-btn'
+        )
+        .forEach(
+            function(button) {
+
+                button.addEventListener(
+                    'click',
+                    async function() {
+
+                        const index =
+                            parseInt(
+                                button.dataset.index
+                            );
+
+                        const ticket = (await getTickets())[index];
+
+                        if (!ticket || !ticket.id) {
+                            alert('Ticket ID not found.');
+                            return;
+                        }
+
+                        const confirmCancel =
+                            confirm(
+                                `Cancel this ticket? ₹${Number(ticket.total || ticket.fare || 0).toLocaleString('en-IN')} will be refunded to your wallet.`
+                            );
+
+                        if (!confirmCancel) {
+                            return;
+                        }
+
+                        const response = await fetch(
+                            `/api/tickets/${encodeURIComponent(ticket.id)}/cancel`,
+                            {
+                                method: 'POST',
+                                credentials: 'include'
+                            }
+                        );
+
+                        const data = await response.json().catch(() => ({}));
+
+                        if (!response.ok) {
+                            alert(data.detail || 'Unable to cancel ticket.');
+                            return;
+                        }
+
+                        alert(data.message || 'Ticket cancelled and refunded.');
+
+                        await renderTickets();
+
+                    }
+                );
+
+            }
+        );
+
+
+    /* DELETE BUTTONS */
+
+    document
+        .querySelectorAll(
+            '.delete-btn'
+        )
+        .forEach(
+            function(button) {
+
+                button.addEventListener(
+                    'click',
+                    async function() {
+
+                        const index =
+                            parseInt(
+                                button.dataset.index
+                            );
+
+
+                        const confirmDelete =
+                            confirm(
+                                'Are you sure you want to delete this ticket?'
+                            );
+
+
+                        if (
+                            !confirmDelete
+                        ) {
+
+                            return;
+
+                        }
+
+
+                        const ticketNo =
+                            button.closest('.ticket-card')?.querySelector('.ticket-id')?.textContent?.trim();
+
+                        // Prefer the ticket id stored in the data attribute.
+                        const ticket = (await getTickets())[index];
+
+                        if (!ticket || !ticket.id) {
+                            alert('Ticket ID not found.');
+                            return;
+                        }
+
+                        const response = await fetch(
+                            `/api/tickets/${encodeURIComponent(ticket.id)}`,
+                            {
+                                method: 'DELETE',
+                                credentials: 'include'
+                            }
+                        );
+
+                        const data = await response.json().catch(() => ({}));
+
+                        if (!response.ok) {
+                            alert(data.detail || 'Unable to delete ticket.');
+                            return;
+                        }
+
+                        await renderTickets();
+
+                    }
+                );
+
+            }
+        );
+
+}
+
+
+/* =========================================================
+   CREATE TICKET HTML
+========================================================= */
+
+function createTicketHTML(
+    ticket,
+    index
+) {
+
+    const type =
+        ticket.type || 'metro';
+
+
+    /* =====================================================
+       FLIGHT TICKET
+    ===================================================== */
+
+    if (type === 'flight') {
+
+        return `
+
+            <div class="ticket-card flight-card">
+
+                <!-- HEADER -->
+
+                <div class="ticket-header">
+
+                    <div class="ticket-type">
+
+                        ✈️ FLIGHT
+
+                    </div>
+
+                    <div class="ticket-id">
+
+                        ${ticket.id || 'N/A'}
+                        <span class="status-badge ${(ticket.status || 'Confirmed').toLowerCase()}">${ticket.status || 'Confirmed'}</span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ROUTE -->
+
+                <div class="route">
+
+                    <div class="station">
+
+                        <div class="station-label">
+                            From
+                        </div>
+
+                        <div class="station-name">
+                            ${ticket.from || '-'}
+                        </div>
+
+                    </div>
+
+
+                    <div class="route-arrow">
+                        ✈
+                    </div>
+
+
+                    <div class="station to">
+
+                        <div class="station-label">
+                            To
+                        </div>
+
+                        <div class="station-name">
+                            ${ticket.to || '-'}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FLIGHT AIRLINE -->
+
+                <div class="flight-airline">
+
+                    Airline:
+                    <strong>
+                        ${ticket.airline || '-'}
+                    </strong>
+
+                    &nbsp; · &nbsp;
+
+                    Flight:
+                    <strong>
+                        ${ticket.flightNo || '-'}
+                    </strong>
+
+                </div>
+
+
+                <!-- DETAILS -->
+
+                <div class="details">
+
+                    <div class="detail">
+
+                        <label>
+                            Departure
+                        </label>
+
+                        <span>
+                            ${ticket.departure || '-'}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Class
+                        </label>
+
+                        <span>
+                            ${ticket.class || '-'}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Passengers
+                        </label>
+
+                        <span>
+                            ${ticket.passengers || 1}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Fare
+                        </label>
+
+                        <span>
+                            ₹${Number(
+                                ticket.fare || 0
+                            ).toLocaleString('en-IN')}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Gate
+                        </label>
+
+                        <span>
+                            ${ticket.gate || '-'}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Security
+                        </label>
+
+                        <span>
+                            ${ticket.security || '-'}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Date
+                        </label>
+
+                        <span>
+                            ${formatDate(ticket.date)}
+                        </span>
+
+                    </div>
+
+
+                    <div class="detail">
+
+                        <label>
+                            Total Paid
+                        </label>
+
+                        <span>
+                            ₹${Number(
+                                ticket.total || ticket.fare || 0
+                            ).toLocaleString('en-IN')}
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QR -->
+
+                <div
+                    class="qr-section"
+                    id="qr-${index}"
+                >
+
+                    <div class="qr-box">
+
+                        <div
+                            class="qr-container"
+                            id="qr-code-${index}"
+                        ></div>
+
+                    </div>
+
+                    <div class="qr-note">
+
+                        Scan this QR code at airport security
+                        or boarding gate.
+
+                    </div>
+
+                </div>
+
+
+                <!-- ACTIONS -->
+
+                <div class="actions">
+
+                    <button
+                        class="action-btn view-btn"
+                        data-index="${index}"
+                    >
+
+                        Show QR
+
+                    </button>
+
+
+                    ${ticket.status !== 'Cancelled' ? `
+                    <button
+                        class="action-btn cancel-btn"
+                        data-index="${index}"
+                    >
+
+                        Cancel
+
+                    </button>
+                    ` : ''}
+
+                    <button
+                        class="action-btn delete-btn"
+                        data-index="${index}"
+                    >
+
+                        Delete
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* =====================================================
+       METRO TICKET
+    ===================================================== */
+
+    return `
+
+        <div class="ticket-card">
+
+            <!-- HEADER -->
+
+            <div class="ticket-header">
+
+                <div class="ticket-type">
+
+                    🚇 METRO
+
+                </div>
+
+
+                <div class="ticket-id">
+
+                    ${ticket.id || 'N/A'}
+                    <span class="status-badge ${(ticket.status || 'Confirmed').toLowerCase()}">${ticket.status || 'Confirmed'}</span>
+
+                </div>
+
+            </div>
+
+
+            <!-- ROUTE -->
+
+            <div class="route">
+
+                <div class="station">
+
+                    <div class="station-label">
+                        From
+                    </div>
+
+                    <div class="station-name">
+                        ${ticket.from || '-'}
+                    </div>
+
+                </div>
+
+
+                <div class="route-arrow">
+                    ⇄
+                </div>
+
+
+                <div class="station to">
+
+                    <div class="station-label">
+                        To
+                    </div>
+
+                    <div class="station-name">
+                        ${ticket.to || '-'}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DETAILS -->
+
+            <div class="details">
+
+                <div class="detail">
+
+                    <label>
+                        Journey
+                    </label>
+
+                    <span>
+                        ${ticket.journeyType || '-'}
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Passengers
+                    </label>
+
+                    <span>
+                        ${ticket.passengers || '-'}
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Fare
+                    </label>
+
+                    <span>
+                        ₹${Number(
+                            ticket.fare || 0
+                        ).toLocaleString('en-IN')}
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Distance
+                    </label>
+
+                    <span>
+                        ${ticket.distance || '-'} km
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Platform
+                    </label>
+
+                    <span>
+                        ${ticket.platform || '-'}
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Valid Upto
+                    </label>
+
+                    <span>
+                        ${ticket.validUpto || '-'}
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Booked On
+                    </label>
+
+                    <span>
+                        ${formatDate(ticket.date)}
+                    </span>
+
+                </div>
+
+
+                <div class="detail">
+
+                    <label>
+                        Equipment
+                    </label>
+
+                    <span>
+                        ${ticket.equipment || '-'}
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- QR -->
+
+            <div
+                class="qr-section"
+                id="qr-${index}"
+            >
+
+                <div class="qr-box">
+
+                    <div
+                        class="qr-container"
+                        id="qr-code-${index}"
+                    ></div>
+
+                </div>
+
+
+                <div class="qr-note">
+
+                    Scan this QR code at entry &amp; exit gate.
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="actions">
+
+                <button
+                    class="action-btn view-btn"
+                    data-index="${index}"
+                >
+
+                    Show QR
+
+                </button>
+
+
+                ${ticket.status !== 'Cancelled' ? `
+                <button
+                    class="action-btn cancel-btn"
+                    data-index="${index}"
+                >
+
+                    Cancel
+
+                </button>
+                ` : ''}
+
+                <button
+                    class="action-btn delete-btn"
+                    data-index="${index}"
+                >
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   CREATE QR
+========================================================= */
+
+function createQR(
+    ticket,
+    index
+) {
+
+    const qrElement =
+        document.getElementById(
+            `qr-code-${index}`
+        );
+
+
+    if (!qrElement) {
+
+        return;
+
+    }
+
+
+    let qrPayload;
+
+
+    /* =====================================================
+       FLIGHT QR
+    ===================================================== */
+
+    if (ticket.type === 'flight') {
+
+        qrPayload = [
+
+            `TICKET:${ticket.id || ''}`,
+
+            `TYPE:FLIGHT`,
+
+            `FLIGHT:${ticket.flightNo || ''}`,
+
+            `AIRLINE:${ticket.airline || ''}`,
+
+            `FROM:${ticket.from || ''}`,
+
+            `TO:${ticket.to || ''}`,
+
+            `DEP:${ticket.departure || ''}`,
+
+            `CLASS:${ticket.class || ''}`,
+
+            `PAX:${ticket.passengers || ''}`,
+
+            `GATE:${ticket.gate || ''}`,
+
+            `SECURITY:${ticket.security || ''}`,
+
+            `TOTAL:${ticket.total || ticket.fare || ''}`,
+
+            `DATE:${ticket.date || ''}`
+
+        ].join('|');
+
+    }
+
+
+    /* =====================================================
+       METRO QR
+    ===================================================== */
+
+    else {
+
+        qrPayload = [
+
+            `TICKET:${ticket.id || ''}`,
+
+            `TYPE:METRO`,
+
+            `FROM:${ticket.from || ''}`,
+
+            `TO:${ticket.to || ''}`,
+
+            `JOURNEY:${ticket.journeyType || ''}`,
+
+            `PAX:${ticket.passengers || ''}`,
+
+            `FARE:${ticket.fare || ''}`,
+
+            `DATE:${ticket.date || ''}`
+
+        ].join('|');
+
+    }
+
+
+    qrElement.innerHTML = '';
+
+
+    new QRCode(
+
+        qrElement,
+
+        {
+
+            text:qrPayload,
+
+            width:150,
+
+            height:150,
+
+            colorDark:'#0b1220',
+
+            colorLight:'#ffffff',
+
+            correctLevel:
+                QRCode.CorrectLevel.M
+
+        }
+
+    );
+
+}
+
+
+/* =========================================================
+   BOOK METRO
+========================================================= */
+
+document
+    .getElementById(
+        'bookMetroBtn'
+    )
+    .addEventListener(
+        'click',
+        function() {
+
+            window.location.href =
+                '/metro-booking';
+
+        }
+    );
+
+
+/* =========================================================
+   BOOK FLIGHT
+========================================================= */
+
+document
+    .getElementById(
+        'bookFlightBtn'
+    )
+    .addEventListener(
+        'click',
+        function() {
+
+            window.location.href =
+                '/flight-booking';
+
+        }
+    );
+
+
+/* =========================================================
+   INITIAL LOAD + REFRESH
+========================================================= */
+
+renderTickets();
+
+window.addEventListener('pageshow', () => {
+    renderTickets();
+});
+
+setInterval(() => {
+    renderTickets();
+}, 10000);
+
+</script>
+
+</body>
+
+</html>

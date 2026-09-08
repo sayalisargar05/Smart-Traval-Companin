@@ -1,0 +1,3399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MetroMate — Pune Metro Assistant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+
+        /* =========================================================
+           ROOT
+        ========================================================= */
+
+        :root {
+            --bg: #05070C;
+            --surface: #131A29;
+            --surface-2: #1A2233;
+            --border: #232B3D;
+
+            --text: #F5F7FA;
+            --muted: #8A93A6;
+
+            --accent: #22D3EE;
+            --accent-2: #2563EB;
+
+            --accent-soft: rgba(34, 211, 238, 0.12);
+
+            --purple: #A855F7;
+            --aqua: #22D3EE;
+
+            --danger: #F87171;
+            --amber: #FBBF24;
+            --amber-bg: rgba(251, 191, 36, 0.10);
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+        }
+
+
+        body {
+            background: #000;
+            color: var(--text);
+
+            font-family:
+                'Inter',
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                sans-serif;
+
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+        }
+
+
+        /* =========================================================
+           MAIN MOBILE APP
+           Sized like your screenshot
+        ========================================================= */
+
+        .app {
+
+            width: 100%;
+            max-width: 390px;
+
+            height: 100vh;
+            min-height: 700px;
+
+            margin: 0 auto;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+
+            background:
+
+                radial-gradient(
+                    circle at 15% 0%,
+                    rgba(37, 99, 235, 0.18),
+                    transparent 45%
+                ),
+
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(34, 211, 238, 0.12),
+                    transparent 40%
+                ),
+
+                var(--bg);
+        }
+
+
+        /* =========================================================
+           HEADER
+        ========================================================= */
+
+        header {
+
+            height: 72px;
+
+            padding: 12px 14px;
+
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            background: rgba(5, 7, 12, 0.96);
+
+            border-bottom: 1px solid rgba(35, 43, 61, 0.35);
+
+            flex-shrink: 0;
+        }
+
+
+        /* =========================================================
+           BACK ARROW
+        ========================================================= */
+
+        .back-button {
+
+            width: 40px;
+            height: 40px;
+
+            flex-shrink: 0;
+
+            border-radius: 12px;
+
+            background: var(--surface-2);
+
+            border: 1px solid var(--border);
+
+            color: var(--text);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            text-decoration: none;
+
+            transition: 0.2s ease;
+        }
+
+
+        .back-button:hover {
+
+            border-color: var(--accent);
+
+            color: var(--accent);
+
+            transform: translateX(-2px);
+        }
+
+
+        .back-button svg {
+
+            width: 20px;
+            height: 20px;
+        }
+
+
+        /* =========================================================
+           BRAND
+        ========================================================= */
+
+        .brand-mark {
+
+            width: 40px;
+            height: 40px;
+
+            border-radius: 12px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--accent-2)
+                );
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #04101A;
+
+            font-weight: 800;
+            font-size: 16px;
+
+            box-shadow:
+                0 6px 18px rgba(34, 211, 238, 0.25);
+        }
+
+
+        header h1 {
+
+            font-size: 15px;
+
+            margin: 0;
+
+            font-weight: 700;
+
+            letter-spacing: -0.01em;
+        }
+
+
+        header p {
+
+            margin: 2px 0 0;
+
+            font-size: 10px;
+
+            color: var(--muted);
+        }
+
+
+        .wallet-pill {
+
+            margin-left: auto;
+
+            display: flex;
+            align-items: center;
+
+            gap: 6px;
+
+            background: var(--surface-2);
+
+            border: 1px solid var(--border);
+
+            padding: 7px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            white-space: nowrap;
+        }
+
+
+        /* =========================================================
+           CHAT
+        ========================================================= */
+
+        .chat {
+
+            flex: 1;
+
+            overflow-y: auto;
+
+            padding:
+                10px 14px 12px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 10px;
+
+            scrollbar-width: thin;
+        }
+
+
+        .chat::-webkit-scrollbar {
+            width: 4px;
+        }
+
+
+        .chat::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+
+        .msg {
+
+            max-width: 88%;
+
+            display: flex;
+
+            flex-direction: column;
+        }
+
+
+        .msg.user {
+
+            align-self: flex-end;
+
+            align-items: flex-end;
+        }
+
+
+        .msg.assistant {
+
+            align-self: flex-start;
+
+            align-items: flex-start;
+        }
+
+
+        .bubble {
+
+            padding: 10px 12px;
+
+            border-radius: 15px;
+
+            font-size: 12px;
+
+            line-height: 1.5;
+        }
+
+
+        .msg.user .bubble {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--accent-2)
+                );
+
+            color: #04101A;
+
+            font-weight: 500;
+
+            border-bottom-right-radius: 4px;
+        }
+
+
+        .msg.assistant .bubble {
+
+            background: var(--surface);
+
+            border: 1px solid var(--border);
+
+            border-bottom-left-radius: 4px;
+
+            color: var(--text);
+        }
+
+
+        /* =========================================================
+           CORRECTION
+        ========================================================= */
+
+        .correction {
+
+            display: inline-block;
+
+            margin: 4px 4px 4px 0;
+
+            padding: 3px 8px;
+
+            border-radius: 8px;
+
+            background: var(--amber-bg);
+
+            border:
+                1px solid rgba(251, 191, 36, 0.35);
+
+            font-size: 10px;
+
+            color: var(--amber);
+        }
+
+
+        /* =========================================================
+           BADGE
+        ========================================================= */
+
+        .badge {
+
+            display: inline-flex;
+
+            align-items: center;
+
+            padding: 3px 8px;
+
+            border-radius: 20px;
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            color: #04101A;
+        }
+
+
+        .route-line {
+
+            margin: 5px 0;
+
+            font-size: 11px;
+
+            color: var(--muted);
+        }
+
+
+        .route-line b {
+
+            color: var(--text);
+        }
+
+
+        /* =========================================================
+           QUICK REPLIES
+        ========================================================= */
+
+        .quick-replies {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 5px;
+
+            margin-top: 8px;
+        }
+
+
+        .qr-btn {
+
+            padding: 6px 10px;
+
+            border-radius: 15px;
+
+            border: 1px solid var(--border);
+
+            background: var(--surface-2);
+
+            font-size: 10px;
+
+            color: var(--text);
+
+            cursor: pointer;
+
+            transition: all 0.15s ease;
+        }
+
+
+        .qr-btn:hover {
+
+            border-color: var(--accent);
+
+            color: var(--accent);
+        }
+
+
+        .qr-btn[disabled] {
+
+            opacity: 0.5;
+
+            pointer-events: none;
+        }
+
+
+        /* =========================================================
+           TICKET
+        ========================================================= */
+
+        .ticket-wrap {
+
+            margin-top: 8px;
+
+            display: flex;
+
+            justify-content: center;
+        }
+
+
+        .ticket {
+
+            width: 100%;
+
+            max-width: 280px;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    var(--surface-2),
+                    var(--surface)
+                );
+
+            border-radius: 18px;
+
+            padding: 16px 14px 14px;
+
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.45),
+                0 0 0 1px rgba(34, 211, 238, 0.08);
+
+            border: 1px solid var(--border);
+        }
+
+
+        .ticket-qr {
+
+            display: flex;
+
+            justify-content: center;
+
+            margin-bottom: 12px;
+
+            background: #fff;
+
+            border-radius: 10px;
+
+            padding: 8px;
+
+            width: 190px;
+
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+
+        .ticket-qr canvas,
+        .ticket-qr img {
+
+            display: block;
+
+            border-radius: 4px;
+        }
+
+
+        .ticket-no {
+
+            text-align: center;
+
+            font-size: 11px;
+
+            color: var(--text);
+
+            font-weight: 600;
+        }
+
+
+        .ticket-scan {
+
+            text-align: center;
+
+            font-size: 10px;
+
+            color: var(--muted);
+
+            margin-top: 3px;
+
+            margin-bottom: 13px;
+        }
+
+
+        .ticket-hr {
+
+            border: none;
+
+            border-top: 1px solid var(--border);
+
+            margin: 0 0 13px;
+        }
+
+
+        .ticket-row {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 13px;
+        }
+
+
+        .ticket-row .col {
+
+            display: flex;
+
+            flex-direction: column;
+        }
+
+
+        .ticket-row .col.right {
+
+            align-items: flex-end;
+        }
+
+
+        .ticket-row .lbl {
+
+            font-size: 9px;
+
+            color: var(--muted);
+
+            margin-bottom: 3px;
+        }
+
+
+        .ticket-row .val {
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            color: var(--text);
+        }
+
+
+        .swap-icon {
+
+            color: var(--muted);
+
+            font-size: 16px;
+        }
+
+
+        /* =========================================================
+           CTA
+        ========================================================= */
+
+        .cta-btn {
+
+            margin-top: 8px;
+
+            padding: 8px 12px;
+
+            border-radius: 10px;
+
+            border: none;
+
+            cursor: pointer;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--accent-2)
+                );
+
+            color: #04101A;
+
+            font-weight: 700;
+
+            font-size: 11px;
+
+            font-family: inherit;
+        }
+
+
+        .cta-btn:hover {
+
+            filter: brightness(1.05);
+        }
+
+
+        /* =========================================================
+           STARTERS
+        ========================================================= */
+
+        .starters {
+
+            display: flex;
+
+            gap: 5px;
+
+            flex-wrap: wrap;
+
+            padding:
+                0 14px 8px;
+        }
+
+
+        .starters .qr-btn {
+
+            background: var(--surface);
+
+            font-size: 9px;
+
+            padding: 6px 8px;
+        }
+
+
+        /* =========================================================
+           COMPOSER
+        ========================================================= */
+
+        .composer {
+
+            flex-shrink: 0;
+
+            display: flex;
+
+            gap: 7px;
+
+            padding:
+                8px 14px 14px;
+
+            background: var(--bg);
+        }
+
+
+        .composer input {
+
+            flex: 1;
+
+            min-width: 0;
+
+            background: var(--surface);
+
+            border: 1px solid var(--border);
+
+            border-radius: 20px;
+
+            padding: 10px 13px;
+
+            outline: none;
+
+            color: var(--text);
+
+            font-size: 11px;
+
+            font-family: inherit;
+        }
+
+
+        .composer input::placeholder {
+
+            color: var(--muted);
+        }
+
+
+        .composer input:focus {
+
+            border-color: var(--accent);
+
+            box-shadow:
+                0 0 0 3px var(--accent-soft);
+        }
+
+
+        .composer button {
+
+            border: none;
+
+            border-radius: 20px;
+
+            padding: 10px 14px;
+
+            cursor: pointer;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--accent-2)
+                );
+
+            color: #04101A;
+
+            font-weight: 700;
+
+            font-size: 11px;
+
+            font-family: inherit;
+
+            box-shadow:
+                0 6px 16px rgba(34, 211, 238, 0.25);
+        }
+
+
+        .composer button[disabled] {
+
+            opacity: 0.5;
+
+            pointer-events: none;
+        }
+
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+
+        @media (max-width: 390px) {
+
+            .app {
+                max-width: 100%;
+            }
+
+            header {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .chat {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .starters {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+
+            .composer {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+        }
+
+
+        /* =========================================================
+           DESKTOP
+           Keep mobile-app appearance
+        ========================================================= */
+
+        @media (min-width: 600px) {
+
+            body {
+                padding: 0;
+            }
+
+            .app {
+                box-shadow:
+                    0 0 50px rgba(0, 0, 0, 0.6);
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- =========================================================
+         HEADER
+    ========================================================== -->
+
+    <header>
+
+        <!-- BACK BUTTON -->
+        <a
+            href="/home"
+            class="back-button"
+            title="Back to Home"
+            aria-label="Back to Home"
+        >
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+
+                <path d="M15 18L9 12L15 6"></path>
+
+            </svg>
+
+        </a>
+
+
+        <!-- BRAND -->
+
+        <div class="brand-mark">
+            M
+        </div>
+
+
+        <div>
+
+            <h1>
+                MetroMate
+            </h1>
+
+            <p>
+                Pune Metro ticket assistant
+            </p>
+
+        </div>
+
+
+        <!-- WALLET -->
+
+        <div
+            class="wallet-pill"
+            id="walletPill"
+        >
+            ₹ —
+        </div>
+
+    </header>
+
+
+    <!-- =========================================================
+         CHAT
+    ========================================================== -->
+
+    <div
+        class="chat"
+        id="chat"
+    ></div>
+
+
+    <!-- =========================================================
+         STARTER QUESTIONS
+    ========================================================== -->
+
+    <div
+        class="starters"
+        id="starters"
+    >
+
+        <div
+            class="qr-btn"
+            data-q="Dapodi to Ramwadi"
+        >
+            Dapodi → Ramwadi
+        </div>
+
+
+        <div
+            class="qr-btn"
+            data-q="vanaz to swargate"
+        >
+            Vanaz → Swargate
+        </div>
+
+
+        <div
+            class="qr-btn"
+            data-q="pcmc to ruby hall clinic"
+        >
+            PCMC → Ruby Hall
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         COMPOSER
+    ========================================================== -->
+
+    <div class="composer">
+
+        <input
+            id="input"
+            type="text"
+            placeholder="Type source and destination..."
+        >
+
+
+        <button
+            id="send"
+        >
+            Send
+        </button>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   STATION DATA
+========================================================= */
+
+const PURPLE = [
+
+    "PCMC",
+    "Sant Tukaram Nagar",
+    "Nashik Phata",
+    "Kasarwadi",
+    "Phugewadi",
+    "Dapodi",
+    "Bopodi",
+    "Khadki",
+    "Range Hill",
+    "Shivaji Nagar",
+    "Civil Court",
+    "Mandai",
+    "Swargate"
+
+];
+
+
+const AQUA = [
+
+    "Vanaz",
+    "Anand Nagar",
+    "Ideal Colony",
+    "Nal Stop",
+    "Garware College",
+    "Deccan Gymkhana",
+    "Chhatrapati Sambhaji Udyan",
+    "PMC",
+    "Civil Court",
+    "Mangalwar Peth",
+    "Pune Railway Station",
+    "Ruby Hall Clinic",
+    "Bund Garden",
+    "Yerawada",
+    "Kalyani Nagar",
+    "Ramwadi"
+
+];
+
+
+const INTERCHANGE = "Civil Court";
+
+
+const ALIASES = {
+
+    "district court": "Civil Court",
+
+    "bhosari": "Nashik Phata",
+
+    "nashik phata bhosari": "Nashik Phata",
+
+    "ruby clinic": "Ruby Hall Clinic",
+
+    "ruby": "Ruby Hall Clinic",
+
+    "rubi haal": "Ruby Hall Clinic",
+
+    "rubi haal clinic": "Ruby Hall Clinic",
+
+    "pune station": "Pune Railway Station",
+
+    "railway station": "Pune Railway Station",
+
+    "sambhaji udyan":
+        "Chhatrapati Sambhaji Udyan",
+
+    "chatrapati sambhaji udyan":
+        "Chhatrapati Sambhaji Udyan",
+
+    "rto pune": "Shivaji Nagar",
+
+    "shivajinagar": "Shivaji Nagar"
+
+};
+
+
+const ALL_STATIONS =
+    Array.from(
+        new Set(
+            [
+                ...PURPLE,
+                ...AQUA
+            ]
+        )
+    );
+
+
+/* =========================================================
+   NORMALIZE
+========================================================= */
+
+function normalize(s) {
+
+    return s
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9 ]/g, "")
+        .replace(/\s+/g, " ");
+
+}
+
+
+/* =========================================================
+   LEVENSHTEIN
+========================================================= */
+
+function levenshtein(a, b) {
+
+    const m = a.length;
+    const n = b.length;
+
+    const dp =
+        Array.from(
+            {
+                length: m + 1
+            },
+            () =>
+                new Array(n + 1).fill(0)
+        );
+
+
+    for (let i = 0; i <= m; i++) {
+        dp[i][0] = i;
+    }
+
+
+    for (let j = 0; j <= n; j++) {
+        dp[0][j] = j;
+    }
+
+
+    for (let i = 1; i <= m; i++) {
+
+        for (let j = 1; j <= n; j++) {
+
+            dp[i][j] =
+                a[i - 1] === b[j - 1]
+                    ? dp[i - 1][j - 1]
+                    : 1 +
+                      Math.min(
+                          dp[i - 1][j],
+                          dp[i][j - 1],
+                          dp[i - 1][j - 1]
+                      );
+
+        }
+
+    }
+
+    return dp[m][n];
+}
+
+
+/* =========================================================
+   MATCH STATION
+========================================================= */
+
+function matchStation(raw) {
+
+    const q = normalize(raw);
+
+
+    if (!q) {
+
+        return {
+            canonical: null,
+            corrected: false,
+            distance: 99
+        };
+
+    }
+
+
+    if (ALIASES[q]) {
+
+        return {
+
+            canonical: ALIASES[q],
+
+            corrected:
+                normalize(ALIASES[q]) !== q,
+
+            distance: 0
+
+        };
+
+    }
+
+
+    let best = null;
+
+    let bestScore = Infinity;
+
+
+    for (const station of ALL_STATIONS) {
+
+        const norm = normalize(station);
+
+        let score;
+
+
+        if (norm === q) {
+
+            score = 0;
+
+        }
+
+        else if (
+            norm.startsWith(q) ||
+            q.startsWith(norm)
+        ) {
+
+            score =
+                Math.abs(
+                    norm.length - q.length
+                ) * 0.4;
+
+        }
+
+        else {
+
+            score =
+                levenshtein(q, norm);
+
+        }
+
+
+        if (score < bestScore) {
+
+            bestScore = score;
+
+            best = station;
+
+        }
+
+    }
+
+
+    const threshold =
+        Math.max(
+            2,
+            Math.floor(q.length * 0.4)
+        );
+
+
+    if (bestScore <= threshold) {
+
+        return {
+
+            canonical: best,
+
+            corrected:
+                normalize(best) !== q,
+
+            distance: bestScore
+
+        };
+
+    }
+
+
+    return {
+
+        canonical: null,
+
+        corrected: false,
+
+        distance: bestScore
+
+    };
+
+}
+
+
+/* =========================================================
+   LINE
+========================================================= */
+
+function lineOf(station) {
+
+    const lines = [];
+
+
+    if (PURPLE.includes(station)) {
+
+        lines.push("purple");
+
+    }
+
+
+    if (AQUA.includes(station)) {
+
+        lines.push("aqua");
+
+    }
+
+
+    return lines;
+
+}
+
+
+/* =========================================================
+   FARE
+========================================================= */
+
+function fareForStops(stops) {
+
+    if (stops <= 2) return 10;
+
+    if (stops <= 4) return 20;
+
+    if (stops <= 7) return 30;
+
+    if (stops <= 11) return 40;
+
+    return 50;
+
+}
+
+
+/* =========================================================
+   BUILD ROUTE
+========================================================= */
+
+function buildRoute(
+    sourceCanon,
+    destCanon
+) {
+
+    if (sourceCanon === destCanon) {
+
+        return {
+            error:
+                "Source and destination are the same station."
+        };
+
+    }
+
+
+    const sLines =
+        lineOf(sourceCanon);
+
+    const dLines =
+        lineOf(destCanon);
+
+
+    const common =
+        sLines.filter(
+            l => dLines.includes(l)
+        );
+
+
+    if (common.length > 0) {
+
+        const line =
+            common[0] === "purple"
+                ? PURPLE
+                : AQUA;
+
+
+        const i =
+            line.indexOf(sourceCanon);
+
+
+        const j =
+            line.indexOf(destCanon);
+
+
+        const stops =
+            Math.abs(i - j);
+
+
+        return {
+
+            interchange: false,
+
+            legs: [
+                {
+                    line: common[0]
+                }
+            ],
+
+            stops: stops,
+
+            fare:
+                fareForStops(stops)
+
+        };
+
+    }
+
+
+    const line1 =
+        sLines[0] === "purple"
+            ? PURPLE
+            : AQUA;
+
+
+    const line2 =
+        dLines[0] === "purple"
+            ? PURPLE
+            : AQUA;
+
+
+    const ci1 =
+        line1.indexOf(sourceCanon);
+
+
+    const cc1 =
+        line1.indexOf(INTERCHANGE);
+
+
+    const cc2 =
+        line2.indexOf(INTERCHANGE);
+
+
+    const ci2 =
+        line2.indexOf(destCanon);
+
+
+    const stops =
+        Math.abs(ci1 - cc1) +
+        Math.abs(cc2 - ci2);
+
+
+    return {
+
+        interchange: true,
+
+        legs: [
+
+            {
+                line: sLines[0]
+            },
+
+            {
+                line: dLines[0]
+            }
+
+        ],
+
+        stops: stops,
+
+        fare:
+            fareForStops(stops)
+
+    };
+
+}
+
+
+/* =========================================================
+   UI
+========================================================= */
+
+const chatEl =
+    document.getElementById("chat");
+
+
+const walletPill =
+    document.getElementById("walletPill");
+
+
+const sendBtn =
+    document.getElementById("send");
+
+
+const inputEl =
+    document.getElementById("input");
+
+
+function scrollDown() {
+
+    chatEl.scrollTop =
+        chatEl.scrollHeight;
+
+}
+
+
+function addMsg(role, html) {
+
+    const div =
+        document.createElement("div");
+
+
+    div.className =
+        "msg " + role;
+
+
+    div.innerHTML =
+        `
+        <div class="bubble">
+            ${html}
+        </div>
+        `;
+
+
+    chatEl.appendChild(div);
+
+
+    scrollDown();
+
+
+    return div;
+
+}
+
+
+function lineBadge(line) {
+
+    const color =
+        line === "purple"
+            ? "var(--purple)"
+            : "var(--aqua)";
+
+
+    const label =
+        line === "purple"
+            ? "Purple Line"
+            : "Aqua Line";
+
+
+    return `
+        <span
+            class="badge"
+            style="background:${color}"
+        >
+            ${label}
+        </span>
+    `;
+
+}
+
+
+function setBusy(busy) {
+
+    sendBtn.disabled = busy;
+
+    inputEl.disabled = busy;
+
+}
+
+
+/* =========================================================
+   SHARED STORAGE
+========================================================= */
+
+const WALLET_KEY =
+    "wallet_balance";
+
+
+const TXN_KEY =
+    "wallet_transactions";
+
+
+const TICKETS_KEY =
+    "booked_tickets";
+
+
+const DEFAULT_BALANCE = 2000;
+
+
+const storageProvider = {
+
+    async get(key) {
+
+        if (
+            window.storage &&
+            typeof window.storage.get === "function"
+        ) {
+
+            try {
+
+                return await window.storage.get(
+                    key,
+                    false
+                );
+
+            }
+
+            catch (e) {
+
+                return null;
+
+            }
+
+        }
+
+
+        const val =
+            localStorage.getItem(key);
+
+
+        return val
+            ? { value: val }
+            : null;
+
+    },
+
+
+    async set(key, value) {
+
+        if (
+            window.storage &&
+            typeof window.storage.set === "function"
+        ) {
+
+            return await window.storage.set(
+                key,
+                value,
+                false
+            );
+
+        }
+
+
+        localStorage.setItem(
+            key,
+            value
+        );
+
+    }
+
+};
+
+
+/* =========================================================
+   WALLET
+========================================================= */
+
+async function getWalletBalance() {
+
+    const res =
+        await storageProvider.get(
+            WALLET_KEY
+        );
+
+
+    if (
+        res &&
+        res.value !== undefined
+    ) {
+
+        return parseFloat(
+            res.value
+        );
+
+    }
+
+
+    await storageProvider.set(
+        WALLET_KEY,
+        String(DEFAULT_BALANCE)
+    );
+
+
+    return DEFAULT_BALANCE;
+
+}
+
+
+async function setWalletBalance(v) {
+
+    await storageProvider.set(
+        WALLET_KEY,
+        String(v)
+    );
+
+}
+
+
+/* =========================================================
+   TRANSACTIONS
+========================================================= */
+
+async function getTransactions() {
+
+    const res =
+        await storageProvider.get(
+            TXN_KEY
+        );
+
+
+    if (
+        res &&
+        res.value
+    ) {
+
+        try {
+
+            return JSON.parse(
+                res.value
+            );
+
+        }
+
+        catch (e) {
+
+            return [];
+
+        }
+
+    }
+
+
+    return [];
+
+}
+
+
+async function addTransaction(txn) {
+
+    const list =
+        await getTransactions();
+
+
+    list.unshift(txn);
+
+
+    await storageProvider.set(
+
+        TXN_KEY,
+
+        JSON.stringify(
+            list.slice(0, 50)
+        )
+
+    );
+
+}
+
+
+/* =========================================================
+   TICKETS
+========================================================= */
+
+async function getBookedTickets() {
+
+    const res =
+        await storageProvider.get(
+            TICKETS_KEY
+        );
+
+
+    if (
+        res &&
+        res.value
+    ) {
+
+        try {
+
+            return JSON.parse(
+                res.value
+            );
+
+        }
+
+        catch (e) {
+
+            return [];
+
+        }
+
+    }
+
+
+    return [];
+
+}
+
+
+async function saveBookedTicket(ticket) {
+
+    const tickets =
+        await getBookedTickets();
+
+
+    tickets.unshift(ticket);
+
+
+    await storageProvider.set(
+
+        TICKETS_KEY,
+
+        JSON.stringify(
+            tickets.slice(0, 50)
+        )
+
+    );
+
+}
+
+
+/* =========================================================
+   REFRESH WALLET
+========================================================= */
+
+async function refreshWallet() {
+
+    const balance =
+        await getWalletBalance();
+
+
+    walletPill.textContent =
+        `₹ ${balance}`;
+
+
+    return balance;
+
+}
+
+
+/* =========================================================
+   DATE
+========================================================= */
+
+function ordinal(n) {
+
+    const s =
+        ["th", "st", "nd", "rd"];
+
+
+    const v =
+        n % 100;
+
+
+    return n +
+        (
+            s[(v - 20) % 10] ||
+            s[v] ||
+            s[0]
+        );
+
+}
+
+
+function formatValidUpto(
+    isoString
+) {
+
+    const date =
+        new Date(isoString);
+
+
+    const months = [
+
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec"
+
+    ];
+
+
+    let h =
+        date.getHours();
+
+
+    const ampm =
+        h >= 12
+            ? "Pm"
+            : "Am";
+
+
+    h = h % 12;
+
+
+    if (h === 0) {
+
+        h = 12;
+
+    }
+
+
+    const mm =
+        String(
+            date.getMinutes()
+        ).padStart(2, "0");
+
+
+    return `
+        ${ordinal(date.getDate())}
+        ${months[date.getMonth()]}
+        ${date.getFullYear()},
+        ${h}:${mm} ${ampm}
+    `;
+
+}
+
+
+/* =========================================================
+   BUILD TICKET
+========================================================= */
+
+function buildTicket(
+    ticket,
+    qrElId
+) {
+
+    const qrPayload =
+        JSON.stringify({
+
+            ticketNo:
+                ticket.ticket_no,
+
+            from:
+                ticket.from_station,
+
+            to:
+                ticket.to_station,
+
+            passengers:
+                ticket.passengers,
+
+            fare:
+                ticket.total_fare,
+
+            interchange:
+                ticket.interchange,
+
+            issued:
+                ticket.issued_at,
+
+            validUpto:
+                ticket.valid_upto
+
+        });
+
+
+    return `
+
+        <div class="ticket-wrap">
+
+            <div class="ticket">
+
+                <div
+                    class="ticket-qr"
+                    id="${qrElId}"
+                    data-payload='${qrPayload.replace(/'/g, "&apos;")}'
+                >
+                </div>
+
+
+                <div class="ticket-no">
+
+                    Ticket No:
+                    ${ticket.ticket_no}
+
+                </div>
+
+
+                <div class="ticket-scan">
+
+                    Scan this QR code at entry &amp; exit gate
+
+                </div>
+
+
+                <hr class="ticket-hr">
+
+
+                <div class="ticket-row">
+
+                    <div class="col">
+
+                        <div class="lbl">
+                            From
+                        </div>
+
+                        <div class="val">
+                            ${ticket.from_station}
+                        </div>
+
+                    </div>
+
+
+                    <div class="swap-icon">
+                        ⇄
+                    </div>
+
+
+                    <div class="col right">
+
+                        <div class="lbl">
+                            To
+                        </div>
+
+                        <div class="val">
+                            ${ticket.to_station}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ticket-row">
+
+                    <div class="col">
+
+                        <div class="lbl">
+                            Platform No
+                        </div>
+
+                        <div class="val">
+                            ${ticket.platform}
+                        </div>
+
+                    </div>
+
+
+                    <div class="col right">
+
+                        <div class="lbl">
+                            Equipment Id
+                        </div>
+
+                        <div class="val">
+                            ${ticket.equipment_id}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="ticket-row">
+
+                    <div class="col">
+
+                        <div class="lbl">
+                            Journey Type
+                        </div>
+
+                        <div class="val">
+                            Single
+                        </div>
+
+                    </div>
+
+
+                    <div class="col right">
+
+                        <div class="lbl">
+                            Valid Upto
+                        </div>
+
+                        <div
+                            class="val"
+                            style="font-size:11px;"
+                        >
+                            ${formatValidUpto(
+                                ticket.valid_upto
+                            )}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="ticket-row"
+                    style="margin-bottom:0;"
+                >
+
+                    <div class="col">
+
+                        <div class="lbl">
+                            Passengers
+                        </div>
+
+                        <div class="val">
+                            ${ticket.passengers}
+                        </div>
+
+                    </div>
+
+
+                    <div class="col right">
+
+                        <div class="lbl">
+                            Total Fare
+                        </div>
+
+                        <div class="val">
+                            ₹${ticket.total_fare}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================================
+   QR CODE
+========================================================= */
+
+function renderQR(elId) {
+
+    const el =
+        document.getElementById(
+            elId
+        );
+
+
+    if (!el) {
+
+        return;
+
+    }
+
+
+    const payload =
+        el.dataset.payload;
+
+
+    new QRCode(
+
+        el,
+
+        {
+
+            text: payload,
+
+            width: 170,
+
+            height: 170,
+
+            colorDark: "#0B1220",
+
+            colorLight: "#ffffff",
+
+            correctLevel:
+                QRCode.CorrectLevel.M
+
+        }
+
+    );
+
+}
+
+
+/* =========================================================
+   CONVERSATION STATE
+========================================================= */
+
+let pending = null;
+
+let pendingPassengers = null;
+
+
+/* =========================================================
+   PARSE QUERY
+========================================================= */
+
+function parseQuery(text) {
+
+    const t =
+        text.trim();
+
+
+    let m =
+        t.match(
+            /from\s+(.+?)\s+to\s+(.+)/i
+        )
+        ||
+        t.match(
+            /(.+?)\s+to\s+(.+)/i
+        );
+
+
+    if (m) {
+
+        return {
+
+            type: "route",
+
+            from: m[1],
+
+            to: m[2]
+
+        };
+
+    }
+
+
+    m =
+        t.match(
+            /which line is\s+(.+)/i
+        )
+        ||
+        t.match(
+            /what line is\s+(.+)/i
+        )
+        ||
+        t.match(
+            /line for\s+(.+)/i
+        );
+
+
+    if (m) {
+
+        return {
+
+            type: "lineinfo",
+
+            station: m[1]
+
+        };
+
+    }
+
+
+    return {
+        type: "unknown"
+    };
+
+}
+
+
+/* =========================================================
+   PASSENGERS
+========================================================= */
+
+const NUM_WORDS = {
+
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+
+    single: 1,
+    couple: 2
+
+};
+
+
+function parsePassengerCount(text) {
+
+    const t =
+        text
+            .toLowerCase()
+            .trim();
+
+
+    const digitMatch =
+        t.match(/\d+/);
+
+
+    if (digitMatch) {
+
+        return parseInt(
+            digitMatch[0],
+            10
+        );
+
+    }
+
+
+    for (
+        const w in NUM_WORDS
+    ) {
+
+        if (
+            t.includes(w)
+        ) {
+
+            return NUM_WORDS[w];
+
+        }
+
+    }
+
+
+    return null;
+
+}
+
+
+/* =========================================================
+   ASK PASSENGERS
+========================================================= */
+
+function askPassengers() {
+
+    addMsg(
+
+        "assistant",
+
+        `
+
+        How many passengers are travelling?
+
+        <div class="quick-replies">
+
+            <div
+                class="qr-btn"
+                data-passengers="1"
+            >
+                1
+            </div>
+
+            <div
+                class="qr-btn"
+                data-passengers="2"
+            >
+                2
+            </div>
+
+            <div
+                class="qr-btn"
+                data-passengers="3"
+            >
+                3
+            </div>
+
+            <div
+                class="qr-btn"
+                data-passengers="4"
+            >
+                4
+            </div>
+
+        </div>
+
+        `
+
+    );
+
+}
+
+
+/* =========================================================
+   HANDLE ROUTE
+========================================================= */
+
+function handleRouteQuery(
+    fromRaw,
+    toRaw
+) {
+
+    const src =
+        matchStation(fromRaw);
+
+
+    const dst =
+        matchStation(toRaw);
+
+
+    if (
+        !src.canonical ||
+        !dst.canonical
+    ) {
+
+        const bad =
+            !src.canonical
+                ? fromRaw
+                : toRaw;
+
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            I couldn't match
+            "<b>${bad}</b>"
+            to a station on the Purple or Aqua line.
+
+            Could you check the spelling and try again?
+
+            `
+
+        );
+
+
+        return;
+
+    }
+
+
+    const route =
+        buildRoute(
+            src.canonical,
+            dst.canonical
+        );
+
+
+    if (route.error) {
+
+        addMsg(
+            "assistant",
+            route.error
+        );
+
+        return;
+
+    }
+
+
+    let html = "";
+
+
+    if (src.corrected) {
+
+        html += `
+
+            <div class="correction">
+
+                ✏️ "${fromRaw}"
+                →
+                <b>${src.canonical}</b>
+
+            </div>
+
+        `;
+
+    }
+
+
+    if (dst.corrected) {
+
+        html += `
+
+            <div class="correction">
+
+                ✏️ "${toRaw}"
+                →
+                <b>${dst.canonical}</b>
+
+            </div>
+
+        `;
+
+    }
+
+
+    html += `
+
+        <div class="route-line">
+
+            <b>${src.canonical}</b>
+            →
+            <b>${dst.canonical}</b>
+
+        </div>
+
+    `;
+
+
+    if (route.interchange) {
+
+        html += `
+
+            <div class="route-line">
+
+                ${lineBadge(route.legs[0].line)}
+
+                then
+
+                ${lineBadge(route.legs[1].line)}
+
+                — change at
+                <b>Civil Court</b>
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        html += `
+
+            <div class="route-line">
+
+                ${lineBadge(route.legs[0].line)}
+
+                — direct,
+                no interchange
+
+            </div>
+
+        `;
+
+    }
+
+
+    html += `
+
+        <div class="route-line">
+
+            ${route.stops}
+            stop${route.stops > 1 ? "s" : ""}
+
+            · fare
+            ₹${route.fare}
+            per passenger
+
+        </div>
+
+    `;
+
+
+    addMsg(
+        "assistant",
+        html
+    );
+
+
+    pending = {
+
+        from: src.canonical,
+
+        to: dst.canonical,
+
+        route: route
+
+    };
+
+
+    pendingPassengers = null;
+
+
+    askPassengers();
+
+}
+
+
+/* =========================================================
+   LINE INFO
+========================================================= */
+
+function handleLineInfo(
+    stationRaw
+) {
+
+    const s =
+        matchStation(stationRaw);
+
+
+    if (!s.canonical) {
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            I don't recognise
+            "<b>${stationRaw}</b>"
+            as a station on either line.
+
+            `
+
+        );
+
+        return;
+
+    }
+
+
+    const lines =
+        lineOf(s.canonical);
+
+
+    let corr =
+        s.corrected
+            ? `
+
+                <div class="correction">
+
+                    ✏️ "${stationRaw}"
+                    →
+                    <b>${s.canonical}</b>
+
+                </div>
+
+              `
+            : "";
+
+
+    let badges =
+        lines
+            .map(lineBadge)
+            .join(" ");
+
+
+    let extra =
+        lines.length > 1
+            ? " — this is the interchange station."
+            : "";
+
+
+    addMsg(
+
+        "assistant",
+
+        `
+
+        ${corr}
+
+        <b>${s.canonical}</b>
+        is on
+        ${badges}
+        ${extra}
+
+        `
+
+    );
+
+}
+
+
+/* =========================================================
+   ASK CONFIRMATION
+========================================================= */
+
+async function askConfirmation(
+    passengers
+) {
+
+    if (!pending) {
+
+        return;
+
+    }
+
+
+    const walletBalance =
+        await refreshWallet();
+
+
+    const total =
+        pending.route.fare *
+        passengers;
+
+
+    if (
+        total >
+        walletBalance
+    ) {
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            Your wallet balance
+            (₹${walletBalance})
+            is not enough for this ticket
+            (₹${total}).
+
+            Please recharge your wallet and try again.
+
+            <div class="quick-replies">
+
+                <div
+                    class="qr-btn"
+                    onclick="window.location.href='wallet.html'"
+                >
+                    Recharge wallet
+                </div>
+
+            </div>
+
+            `
+
+        );
+
+
+        pending = null;
+
+        pendingPassengers = null;
+
+        return;
+
+    }
+
+
+    pendingPassengers =
+        passengers;
+
+
+    addMsg(
+
+        "assistant",
+
+        `
+
+        Fare for
+        ${passengers}
+        passenger${passengers > 1 ? "s" : ""}:
+
+        <b>₹${total}</b>.
+
+        Should I confirm the ticket?
+
+        ₹${total}
+        will be automatically deducted from your wallet.
+
+        <div class="quick-replies">
+
+            <div
+                class="qr-btn"
+                data-confirm="yes"
+            >
+                Confirm
+            </div>
+
+            <div
+                class="qr-btn"
+                data-confirm="no"
+            >
+                Cancel
+            </div>
+
+        </div>
+
+        `
+
+    );
+
+}
+
+
+/* =========================================================
+   FINALIZE TICKET
+========================================================= */
+
+async function finalizeTicket(
+    passengers
+) {
+
+    if (!pending) {
+
+        return;
+
+    }
+
+
+    const {
+        from,
+        to,
+        route
+    } = pending;
+
+
+    setBusy(true);
+
+
+    try {
+
+        const balance =
+            await getWalletBalance();
+
+
+        const total =
+            route.fare *
+            passengers;
+
+
+        if (total > balance) {
+
+            addMsg(
+
+                "assistant",
+
+                `
+
+                Your wallet balance
+                (₹${balance})
+                is not enough for this ticket
+                (₹${total}).
+
+                Please recharge your wallet and try again.
+
+                `
+
+            );
+
+            return;
+
+        }
+
+
+        await new Promise(
+            resolve =>
+                setTimeout(
+                    resolve,
+                    700
+                )
+        );
+
+
+        const ticketId =
+            "PM" +
+            Math.random()
+                .toString(36)
+                .slice(2, 10)
+                .toUpperCase();
+
+
+        const platform =
+            `PF ${1 + (route.stops % 2)}`;
+
+
+        const equipment =
+            "EQ" +
+            Math.floor(
+                1000 +
+                Math.random() * 9000
+            );
+
+
+        const issuedAt =
+            new Date();
+
+
+        const validUpto =
+            new Date(
+                issuedAt.getTime() +
+                2 * 60 * 60 * 1000
+            );
+
+
+        const distanceKm =
+            Math.round(
+                route.stops *
+                1.2 *
+                10
+            ) / 10;
+
+
+        const newBalance =
+            balance - total;
+
+
+        /* DEDUCT WALLET */
+
+        await setWalletBalance(
+            newBalance
+        );
+
+
+        /* TRANSACTION */
+
+        await addTransaction({
+
+            id: ticketId,
+
+            type: "metro",
+
+            title:
+                `${from} → ${to}`,
+
+            amount: total,
+
+            date:
+                issuedAt.toISOString(),
+
+            source:
+                "ai_assistant"
+
+        });
+
+
+        /* SAVE TICKET */
+
+        await saveBookedTicket({
+
+            id: ticketId,
+
+            type: "metro",
+
+            from: from,
+
+            to: to,
+
+            journeyType: "Single",
+
+            passengers: passengers,
+
+            fare: total,
+
+            distance: distanceKm,
+
+            platform: platform,
+
+            equipment: equipment,
+
+            validUpto:
+                validUpto.toLocaleTimeString(
+                    [],
+                    {
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    }
+                ),
+
+            date:
+                issuedAt.toISOString(),
+
+            needsInterchange:
+                route.interchange,
+
+            lines:
+                route.legs.map(
+                    l => l.line
+                ),
+
+            bookedVia:
+                "ai_assistant"
+
+        });
+
+
+        const ticket = {
+
+            ticket_no:
+                ticketId,
+
+            from_station:
+                from,
+
+            to_station:
+                to,
+
+            passengers:
+                passengers,
+
+            total_fare:
+                total,
+
+            interchange:
+                route.interchange,
+
+            issued_at:
+                issuedAt.toISOString(),
+
+            valid_upto:
+                validUpto.toISOString(),
+
+            platform:
+                platform,
+
+            equipment_id:
+                equipment,
+
+            new_balance:
+                newBalance
+
+        };
+
+
+        const qrElId =
+            "qr-" +
+            Date.now() +
+            "-" +
+            Math.floor(
+                Math.random() * 1000
+            );
+
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            Here's your ticket for
+            ${passengers}
+            passenger${passengers > 1 ? "s" : ""}
+            🎫
+
+            ` +
+            buildTicket(
+                ticket,
+                qrElId
+            )
+
+        );
+
+
+        renderQR(qrElId);
+
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            ₹${ticket.total_fare}
+            has been deducted from your wallet.
+
+            Remaining balance:
+            <b>₹${ticket.new_balance}</b>.
+
+            This booking is saved to
+            My Tickets.
+
+            `
+
+        );
+
+
+        walletPill.textContent =
+            `₹ ${ticket.new_balance}`;
+
+    }
+
+
+    catch (e) {
+
+        console.error(e);
+
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            Sorry, I couldn't complete
+            that booking.
+
+            Please try again.
+
+            `
+
+        );
+
+    }
+
+
+    finally {
+
+        setBusy(false);
+
+        pending = null;
+
+        pendingPassengers = null;
+
+    }
+
+}
+
+
+/* =========================================================
+   SUBMIT QUERY
+========================================================= */
+
+function submitQuery() {
+
+    const text =
+        inputEl.value.trim();
+
+
+    if (!text) {
+
+        return;
+
+    }
+
+
+    addMsg(
+        "user",
+        text
+    );
+
+
+    inputEl.value = "";
+
+
+    if (
+        pending &&
+        pendingPassengers === null
+    ) {
+
+        const count =
+            parsePassengerCount(text);
+
+
+        if (
+            count &&
+            count >= 1 &&
+            count <= 6
+        ) {
+
+            askConfirmation(
+                count
+            );
+
+        }
+
+        else {
+
+            addMsg(
+
+                "assistant",
+
+                `
+
+                Please enter a number
+                of passengers between
+                1 and 6.
+
+                `
+
+            );
+
+        }
+
+
+        return;
+
+    }
+
+
+    const q =
+        parseQuery(text);
+
+
+    if (
+        q.type === "route"
+    ) {
+
+        handleRouteQuery(
+            q.from,
+            q.to
+        );
+
+    }
+
+
+    else if (
+        q.type === "lineinfo"
+    ) {
+
+        handleLineInfo(
+            q.station
+        );
+
+    }
+
+
+    else {
+
+        addMsg(
+
+            "assistant",
+
+            `
+
+            Try something like
+            <i>"Dapodi to Ramwadi"</i>
+
+            or
+
+            <i>
+                "which line is Deccan Gymkhana"
+            </i>.
+
+            `
+
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   CLICK EVENTS
+========================================================= */
+
+document.addEventListener(
+    "click",
+    function(e) {
+
+
+        /* STARTER QUESTION */
+
+        if (
+            e.target.matches("[data-q]")
+        ) {
+
+            inputEl.value =
+                e.target.dataset.q;
+
+
+            submitQuery();
+
+        }
+
+
+        /* PASSENGERS */
+
+        if (
+            e.target.matches(
+                "[data-passengers]"
+            )
+        ) {
+
+            addMsg(
+                "user",
+                e.target.dataset.passengers
+            );
+
+
+            askConfirmation(
+
+                parseInt(
+                    e.target.dataset.passengers,
+                    10
+                )
+
+            );
+
+        }
+
+
+        /* CONFIRM / CANCEL */
+
+        if (
+            e.target.matches(
+                "[data-confirm]"
+            )
+        ) {
+
+            const choice =
+                e.target.dataset.confirm;
+
+
+            if (
+                choice === "yes"
+            ) {
+
+                addMsg(
+                    "user",
+                    "Confirm"
+                );
+
+
+                finalizeTicket(
+                    pendingPassengers
+                );
+
+            }
+
+
+            else {
+
+                addMsg(
+                    "user",
+                    "Cancel"
+                );
+
+
+                addMsg(
+
+                    "assistant",
+
+                    `
+
+                    No worries,
+                    booking cancelled.
+
+                    Let me know if you'd like
+                    to search another route.
+
+                    `
+
+                );
+
+
+                pending = null;
+
+                pendingPassengers = null;
+
+            }
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   SEND BUTTON
+========================================================= */
+
+sendBtn.addEventListener(
+    "click",
+    submitQuery
+);
+
+
+/* =========================================================
+   ENTER KEY
+========================================================= */
+
+inputEl.addEventListener(
+    "keydown",
+    function(e) {
+
+        if (e.key === "Enter") {
+
+            submitQuery();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   INITIAL LOAD
+========================================================= */
+
+(async function init() {
+
+    await refreshWallet();
+
+
+    addMsg(
+
+        "assistant",
+
+        `
+
+        Hi! 👋
+
+        Tell me your source and destination —
+        for example:
+
+        <i>
+            "Dapodi to Ramwadi"
+        </i>
+
+        and I'll work out the route
+        and issue your ticket.
+
+        `
+
+    );
+
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    const initialQ =
+        params.get("q");
+
+
+    if (initialQ) {
+
+        inputEl.value =
+            initialQ;
+
+
+        submitQuery();
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

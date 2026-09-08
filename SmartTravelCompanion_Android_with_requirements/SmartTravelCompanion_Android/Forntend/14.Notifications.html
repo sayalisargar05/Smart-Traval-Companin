@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Notifications — Traveller</title>
+
+<style>
+
+:root {
+
+    --cyan:#2ec8f2;
+    --blue:#3d7bf5;
+
+    --bg:#05070d;
+
+    --card:#111826;
+    --card-soft:#0d1320;
+
+    --line:#1f2938;
+
+    --text:#f2f5fa;
+
+    --slate:#7c8aa3;
+
+    --danger:#ff6767;
+    --success:#3fe0a0;
+    --warn:#ffb020;
+
+    --gradient:
+        linear-gradient(
+            135deg,
+            var(--blue),
+            var(--cyan)
+        );
+}
+
+* {
+    box-sizing:border-box;
+}
+
+body {
+
+    margin:0;
+
+    font-family:
+        'Segoe UI',
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+
+    background:
+
+        radial-gradient(
+            circle at 15% 0%,
+            rgba(46,200,242,0.10),
+            transparent 45%
+        ),
+
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(61,123,245,0.10),
+            transparent 40%
+        ),
+
+        var(--bg);
+
+    color:var(--text);
+
+    padding:
+        24px 16px 60px;
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+}
+
+.app {
+
+    width:100%;
+
+    max-width:460px;
+}
+
+/* TOP BAR */
+
+.topbar {
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:12px;
+
+    margin-bottom:24px;
+}
+
+.topbar-left {
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+}
+
+.back {
+
+    width:36px;
+
+    height:36px;
+
+    border-radius:12px;
+
+    background:var(--card);
+
+    border:1px solid var(--line);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    color:var(--slate);
+
+    cursor:pointer;
+
+    text-decoration:none;
+}
+
+.back:hover {
+
+    border-color:var(--cyan);
+
+    color:var(--cyan);
+}
+
+.back svg {
+
+    width:18px;
+
+    height:18px;
+}
+
+.topbar h2 {
+
+    margin:0;
+
+    font-size:18px;
+
+    font-weight:700;
+}
+
+.mark-all-btn {
+
+    background:var(--card-soft);
+
+    border:1px solid var(--line);
+
+    color:var(--cyan);
+
+    font-size:12px;
+
+    font-weight:700;
+
+    padding:8px 12px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+}
+
+.mark-all-btn:hover {
+
+    border-color:var(--cyan);
+}
+
+.mark-all-btn:disabled {
+
+    opacity:0.4;
+
+    cursor:default;
+}
+
+/* PAGE TITLE */
+
+.page-title {
+
+    margin-bottom:18px;
+}
+
+.page-title h1 {
+
+    font-size:24px;
+
+    margin:0 0 5px;
+}
+
+.page-title p {
+
+    margin:0;
+
+    color:var(--slate);
+
+    font-size:12.5px;
+}
+
+/* EMPTY */
+
+.empty {
+
+    background:var(--card);
+
+    border:1px dashed var(--line);
+
+    border-radius:18px;
+
+    padding:35px 20px;
+
+    text-align:center;
+
+    color:var(--slate);
+
+    font-size:13px;
+}
+
+.empty-icon {
+
+    font-size:38px;
+
+    margin-bottom:12px;
+}
+
+/* NOTIFICATION CARD */
+
+.notif-card {
+
+    display:flex;
+
+    gap:12px;
+
+    background:var(--card);
+
+    border:1px solid var(--line);
+
+    border-radius:18px;
+
+    padding:16px;
+
+    margin-bottom:12px;
+
+    box-shadow:
+        0 14px 32px rgba(0,0,0,0.28);
+
+    position:relative;
+
+    cursor:pointer;
+}
+
+.notif-card.unread {
+
+    border-color:rgba(46,200,242,0.35);
+
+    background:linear-gradient(180deg, rgba(46,200,242,0.06), var(--card) 40%);
+}
+
+.notif-icon {
+
+    width:40px;
+
+    height:40px;
+
+    border-radius:12px;
+
+    flex-shrink:0;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:18px;
+}
+
+.notif-icon.refund { background:rgba(63,224,160,0.12); }
+.notif-icon.metro { background:rgba(46,200,242,0.12); }
+.notif-icon.flight { background:rgba(61,123,245,0.14); }
+.notif-icon.alert { background:rgba(255,176,32,0.14); }
+.notif-icon.general { background:rgba(124,138,163,0.14); }
+
+.notif-body {
+
+    flex:1;
+
+    min-width:0;
+}
+
+.notif-top {
+
+    display:flex;
+
+    align-items:flex-start;
+
+    justify-content:space-between;
+
+    gap:8px;
+}
+
+.notif-title {
+
+    font-size:14px;
+
+    font-weight:700;
+}
+
+.notif-dot {
+
+    width:8px;
+
+    height:8px;
+
+    border-radius:50%;
+
+    background:var(--cyan);
+
+    flex-shrink:0;
+
+    margin-top:5px;
+}
+
+.notif-message {
+
+    margin-top:4px;
+
+    font-size:12.5px;
+
+    color:var(--slate);
+
+    line-height:1.5;
+}
+
+.notif-time {
+
+    margin-top:8px;
+
+    font-size:11px;
+
+    color:var(--slate);
+
+    opacity:0.75;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- TOP BAR -->
+
+    <div class="topbar">
+
+        <div class="topbar-left">
+
+            <a
+                href="/home"
+                class="back"
+                id="backBtn"
+            >
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+
+                    <path
+                        d="M15 6l-6 6 6 6"
+                    />
+
+                </svg>
+
+            </a>
+
+
+            <h2>
+                Notifications
+            </h2>
+
+        </div>
+
+
+        <button
+            class="mark-all-btn"
+            id="markAllBtn"
+        >
+            Mark all read
+        </button>
+
+    </div>
+
+
+    <!-- TITLE -->
+
+    <div class="page-title">
+
+        <h1>
+            Your Notifications
+        </h1>
+
+        <p>
+            Cancellations, refunds, and other updates land here.
+        </p>
+
+    </div>
+
+
+    <!-- LIST -->
+
+    <div id="notifList"></div>
+
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   DATA
+   Notifications are loaded only from FastAPI /api/notifications.
+========================================================= */
+
+async function getNotifications() {
+
+    const response = await fetch(
+        '/api/notifications',
+        { credentials: 'include' }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.error || 'Unable to load notifications.');
+    }
+
+    return data;
+}
+
+function iconFor(category) {
+
+    if (category === 'refund') {
+        return { cls: 'refund', glyph: '↩️' };
+    }
+
+    if (category === 'metro') {
+        return { cls: 'metro', glyph: '🚇' };
+    }
+
+    if (category === 'flight') {
+        return { cls: 'flight', glyph: '✈️' };
+    }
+
+    if (category === 'alert') {
+        return { cls: 'alert', glyph: '⚠️' };
+    }
+
+    return { cls: 'general', glyph: '🔔' };
+}
+
+function formatTime(iso) {
+
+    try {
+
+        const d = new Date(iso);
+
+        return (
+            d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+            + ' · ' +
+            d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        );
+
+    } catch (e) {
+        return '';
+    }
+
+}
+
+async function markAsRead(id) {
+
+    try {
+
+        await fetch(
+            `/api/notifications/${id}/read`,
+            { method: 'POST', credentials: 'include' }
+        );
+
+    } catch (e) {
+        console.error(e);
+    }
+
+}
+
+async function renderNotifications() {
+
+    const container = document.getElementById('notifList');
+    const markAllBtn = document.getElementById('markAllBtn');
+
+    let data;
+
+    try {
+        data = await getNotifications();
+    } catch (error) {
+        console.error(error);
+        container.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">⚠️</div>
+                <div>Unable to load notifications.</div>
+                <div style="margin-top:6px;">${error.message}</div>
+            </div>
+        `;
+        return;
+    }
+
+    const list = data.notifications || [];
+
+    markAllBtn.disabled = data.unread_count === 0;
+
+    if (list.length === 0) {
+
+        container.innerHTML = `
+            <div class="empty">
+                <div class="empty-icon">🔔</div>
+                <div>No notifications yet.</div>
+                <div style="margin-top:6px;">
+                    Booking updates, cancellations, and refunds
+                    will show up here.
+                </div>
+            </div>
+        `;
+
+        return;
+
+    }
+
+    container.innerHTML = list.map(function(n) {
+
+        const icon = iconFor(n.category);
+
+        return `
+            <div class="notif-card ${n.is_read ? '' : 'unread'}" data-id="${n.id}">
+
+                <div class="notif-icon ${icon.cls}">
+                    ${icon.glyph}
+                </div>
+
+                <div class="notif-body">
+
+                    <div class="notif-top">
+                        <div class="notif-title">${n.title}</div>
+                        ${n.is_read ? '' : '<div class="notif-dot"></div>'}
+                    </div>
+
+                    <div class="notif-message">${n.message}</div>
+
+                    <div class="notif-time">${formatTime(n.created_at)}</div>
+
+                </div>
+
+            </div>
+        `;
+
+    }).join('');
+
+    document.querySelectorAll('.notif-card').forEach(function(card) {
+
+        card.addEventListener('click', async function() {
+
+            if (!card.classList.contains('unread')) {
+                return;
+            }
+
+            card.classList.remove('unread');
+            card.querySelector('.notif-dot')?.remove();
+
+            await markAsRead(card.dataset.id);
+
+        });
+
+    });
+
+}
+
+document.getElementById('markAllBtn').addEventListener('click', async function() {
+
+    try {
+
+        await fetch(
+            '/api/notifications/read-all',
+            { method: 'POST', credentials: 'include' }
+        );
+
+        await renderNotifications();
+
+    } catch (e) {
+        console.error(e);
+    }
+
+});
+
+renderNotifications();
+
+</script>
+
+</body>
+
+</html>

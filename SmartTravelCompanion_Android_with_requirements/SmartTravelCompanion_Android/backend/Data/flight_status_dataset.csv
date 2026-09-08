@@ -1,0 +1,41 @@
+Airline,Source,Destination,Weather,Status
+Vistara,Bengaluru,Mumbai,Clear,On Time
+Air India,Pune,Delhi,Fog,Delayed
+IndiGo,Hyderabad,Pune,Clear,On Time
+SpiceJet,Bengaluru,Mumbai,Fog,Delayed
+IndiGo,Delhi,Bengaluru,Cloudy,Delayed
+Air India,Mumbai,Hyderabad,Cloudy,Delayed
+Vistara,Bengaluru,Hyderabad,Rain,Delayed
+IndiGo,Bengaluru,Pune,Cloudy,Delayed
+IndiGo,Bengaluru,Mumbai,Fog,Delayed
+SpiceJet,Pune,Mumbai,Cloudy,Delayed
+Akasa Air,Bengaluru,Pune,Clear,On Time
+Akasa Air,Delhi,Hyderabad,Fog,Delayed
+Vistara,Delhi,Mumbai,Rain,Delayed
+Vistara,Delhi,Hyderabad,Clear,On Time
+Akasa Air,Delhi,Mumbai,Rain,Delayed
+Akasa Air,Mumbai,Delhi,Cloudy,Delayed
+IndiGo,Hyderabad,Mumbai,Storm,Cancelled
+SpiceJet,Bengaluru,Hyderabad,Storm,Cancelled
+IndiGo,Delhi,Pune,Rain,Delayed
+Air India,Pune,Delhi,Fog,Delayed
+Vistara,Hyderabad,Pune,Clear,On Time
+Akasa Air,Bengaluru,Pune,Storm,Cancelled
+IndiGo,Pune,Delhi,Clear,On Time
+Akasa Air,Bengaluru,Hyderabad,Rain,Delayed
+SpiceJet,Mumbai,Delhi,Fog,Delayed
+Vistara,Bengaluru,Pune,Storm,Cancelled
+Akasa Air,Mumbai,Pune,Storm,Cancelled
+Air India,Bengaluru,Mumbai,Rain,Delayed
+Air India,Mumbai,Delhi,Cloudy,Delayed
+Air India,Mumbai,Delhi,Fog,Delayed
+Air India,Pune,Mumbai,Storm,Cancelled
+Akasa Air,Delhi,Bengaluru,Clear,On Time
+IndiGo,Pune,Delhi,Storm,Cancelled
+IndiGo,Bengaluru,Pune,Cloudy,Delayed
+Air India,Delhi,Hyderabad,Storm,Cancelled
+IndiGo,Pune,Delhi,Fog,Delayed
+IndiGo,Pune,Mumbai,Clear,On Time
+SpiceJet,Delhi,Mumbai,Rain,Delayed
+Vistara,Mumbai,Pune,Cloudy,Delayed
+IndiGo,Delhi,Mumbai,Rain,Delayed

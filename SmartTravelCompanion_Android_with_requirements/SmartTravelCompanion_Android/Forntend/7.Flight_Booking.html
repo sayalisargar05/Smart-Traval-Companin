@@ -1,0 +1,3128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Flight — Traveller</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root{
+  --bg-0:#05070d;
+  --bg-1:#0b1220;
+  --card:#141f34;
+  --card-2:#101a2c;
+  --card-line:rgba(255,255,255,0.06);
+  --cyan-1:#3fd8ff;
+  --cyan-2:#0aa8d8;
+  --text-hi:#f5f7fa;
+  --text-mid:#9aa6bd;
+  --text-low:#5c6884;
+  --danger:#ff6b6b;
+  --good:#3fe0a0;
+  --amber:#ffb020;
+  --gold:#e8c15a;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+html,body{
+  margin:0;
+  padding:0;
+}
+
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(
+      120% 60% at 50% -10%,
+      rgba(63,216,255,0.16),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      var(--bg-0),
+      var(--bg-1) 40%,
+      var(--bg-0)
+    );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'Segoe UI',Inter,system-ui,-apple-system,sans-serif;
+  color:var(--text-hi);
+  padding:24px;
+}
+
+.phone{
+  width:100%;
+  max-width:390px;
+  min-height:840px;
+  background:linear-gradient(
+    180deg,
+    var(--bg-1),
+    var(--bg-0)
+  );
+  border-radius:36px;
+  padding:0 0 32px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:
+    0 40px 80px rgba(0,0,0,0.55),
+    0 0 0 1px rgba(255,255,255,0.04);
+}
+
+.statusbar{
+  height:36px;
+}
+
+.content{
+  padding:0 24px;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.back{
+  width:36px;
+  height:36px;
+  border-radius:12px;
+  background:var(--card);
+  border:1px solid var(--card-line);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--text-mid);
+  cursor:pointer;
+  flex-shrink:0;
+}
+
+.back svg{
+  width:18px;
+  height:18px;
+}
+
+.topbar h2{
+  font-size:17px;
+  margin:0;
+  font-weight:700;
+}
+
+.steps{
+  display:flex;
+  gap:6px;
+  margin-bottom:22px;
+}
+
+.steps i{
+  flex:1;
+  height:3px;
+  border-radius:3px;
+  background:var(--card-line);
+  transition:background .25s ease;
+}
+
+.steps i.active{
+  background:linear-gradient(
+    90deg,
+    var(--cyan-1),
+    var(--cyan-2)
+  );
+}
+
+.screen{
+  display:none;
+}
+
+.screen.active{
+  display:block;
+  animation:fade .25s ease;
+}
+
+@keyframes fade{
+  from{
+    opacity:0;
+    transform:translateY(6px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* ROUTE */
+
+.route-card{
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:20px;
+  padding:18px;
+  position:relative;
+  margin-bottom:20px;
+}
+
+.route-line{
+  position:absolute;
+  left:34px;
+  top:48px;
+  bottom:48px;
+  width:2px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      var(--cyan-1) 0 4px,
+      transparent 4px 8px
+    );
+}
+
+.route-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:8px 0;
+}
+
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  flex-shrink:0;
+  border:2px solid var(--cyan-1);
+}
+
+.dot.filled{
+  background:var(--cyan-1);
+}
+
+.route-row select{
+  flex:1;
+  background:transparent;
+  border:none;
+  color:var(--text-hi);
+  font-size:15px;
+  font-weight:600;
+  outline:none;
+  appearance:none;
+  -webkit-appearance:none;
+}
+
+.route-row select option{
+  background:var(--card-2);
+  color:var(--text-hi);
+}
+
+.swap-btn{
+  position:absolute;
+  right:16px;
+  top:50%;
+  transform:translateY(-50%);
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:var(--card-2);
+  border:1px solid var(--card-line);
+  color:var(--cyan-1);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.swap-btn svg{
+  width:16px;
+  height:16px;
+}
+
+.route-divider{
+  height:1px;
+  background:var(--card-line);
+  margin:4px 0 4px 24px;
+}
+
+.field-label{
+  font-size:11px;
+  color:var(--cyan-1);
+  letter-spacing:1.5px;
+  font-weight:700;
+  margin:18px 2px 8px;
+}
+
+/* PASSENGER */
+
+.passenger-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:14px;
+  padding:14px 16px;
+  margin-top:8px;
+}
+
+.passenger-row .lbl{
+  font-size:14px;
+  font-weight:600;
+}
+
+.stepper{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.stepper button{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  border:1px solid var(--card-line);
+  background:var(--card-2);
+  color:var(--cyan-1);
+  font-size:16px;
+  cursor:pointer;
+}
+
+.stepper span{
+  font-weight:700;
+  min-width:14px;
+  text-align:center;
+}
+
+/* BUTTON */
+
+.btn-primary{
+  width:100%;
+  margin-top:26px;
+  border:none;
+  border-radius:16px;
+  padding:16px;
+  font-size:15px;
+  font-weight:700;
+  color:#03202b;
+  background:
+    linear-gradient(
+      120deg,
+      var(--cyan-1),
+      var(--cyan-2)
+    );
+  box-shadow:0 14px 30px rgba(63,216,255,0.28);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+
+.btn-primary:disabled{
+  opacity:.4;
+  cursor:not-allowed;
+  box-shadow:none;
+}
+
+/* FLIGHT RESULTS */
+
+.route-summary{
+  font-size:13px;
+  color:var(--text-mid);
+  margin-bottom:16px;
+}
+
+.route-summary b{
+  color:var(--text-hi);
+}
+
+.flight-list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  margin-bottom:8px;
+}
+
+.flight-card{
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:18px;
+  padding:16px;
+}
+
+.flight-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.airline{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  font-weight:700;
+}
+
+.airline .badge{
+  width:26px;
+  height:26px;
+  border-radius:8px;
+  background:
+    linear-gradient(
+      145deg,
+      var(--cyan-1),
+      var(--cyan-2)
+    );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.airline .badge svg{
+  width:14px;
+  height:14px;
+}
+
+.flight-num{
+  color:var(--text-low);
+  font-weight:500;
+  font-size:11.5px;
+}
+
+.flight-times{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.ft-block{
+  text-align:center;
+}
+
+.ft-block .time{
+  font-size:17px;
+  font-weight:800;
+}
+
+.ft-block .code{
+  font-size:11px;
+  color:var(--text-mid);
+  margin-top:2px;
+}
+
+.ft-line{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:0 10px;
+}
+
+.ft-line .dur{
+  font-size:10.5px;
+  color:var(--text-low);
+  margin-bottom:4px;
+}
+
+.ft-line .bar{
+  width:100%;
+  height:1px;
+  background:var(--card-line);
+  position:relative;
+}
+
+.ft-line .bar::after{
+  content:'✈';
+  position:absolute;
+  right:0;
+  top:-8px;
+  font-size:11px;
+  color:var(--cyan-1);
+}
+
+.ft-line .stops{
+  font-size:10px;
+  color:var(--text-low);
+  margin-top:4px;
+}
+
+.class-options{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+
+.class-chip{
+  flex:1;
+  border:1px solid var(--card-line);
+  background:var(--card-2);
+  border-radius:12px;
+  padding:10px 8px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.class-chip .cname{
+  font-size:11px;
+  font-weight:700;
+  color:var(--text-mid);
+  letter-spacing:.4px;
+  margin-bottom:4px;
+}
+
+.class-chip .cprice{
+  font-size:15px;
+  font-weight:800;
+}
+
+.class-chip.selected{
+  border-color:var(--cyan-2);
+  background:
+    linear-gradient(
+      120deg,
+      rgba(63,216,255,0.14),
+      rgba(10,168,216,0.08)
+    );
+}
+
+.class-chip.selected .cname{
+  color:var(--cyan-1);
+}
+
+.class-chip.business .cname{
+  color:var(--gold);
+}
+
+.class-chip.business.selected{
+  border-color:rgba(232,193,90,0.5);
+  background:
+    linear-gradient(
+      120deg,
+      rgba(232,193,90,0.14),
+      rgba(232,193,90,0.05)
+    );
+}
+
+.class-chip.business.selected .cname{
+  color:var(--gold);
+}
+
+/* AI */
+
+.ai-banner{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:
+    linear-gradient(
+      120deg,
+      rgba(63,216,255,0.14),
+      rgba(10,168,216,0.06)
+    );
+  border:1px solid rgba(63,216,255,0.25);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:18px;
+  font-size:12.5px;
+  color:var(--text-mid);
+}
+
+.ai-banner .ai-icon{
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:
+    linear-gradient(
+      145deg,
+      var(--cyan-1),
+      var(--cyan-2)
+    );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.ai-banner .ai-icon svg{
+  width:16px;
+  height:16px;
+}
+
+.ai-banner b{
+  color:var(--text-hi);
+}
+
+.sec-group-label{
+  font-size:11px;
+  color:var(--text-low);
+  letter-spacing:1.2px;
+  font-weight:700;
+  margin:16px 2px 8px;
+}
+
+.gate-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:6px;
+}
+
+.gate-card{
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:16px;
+  padding:14px 16px;
+  position:relative;
+  cursor:pointer;
+}
+
+.gate-card.recommended{
+  border-color:rgba(63,216,255,0.35);
+}
+
+.gate-card.selected{
+  border-color:var(--cyan-2);
+  background:#16233b;
+  box-shadow:0 0 0 3px rgba(63,216,255,0.12);
+}
+
+.tag-best{
+  position:absolute;
+  top:-9px;
+  left:14px;
+  background:
+    linear-gradient(
+      120deg,
+      var(--cyan-1),
+      var(--cyan-2)
+    );
+  color:#03202b;
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.5px;
+  padding:3px 8px;
+  border-radius:20px;
+}
+
+.gate-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.gate-name{
+  font-size:15px;
+  font-weight:800;
+  flex:1;
+}
+
+.gate-wait{
+  font-size:12px;
+  color:var(--text-mid);
+  white-space:nowrap;
+}
+
+.gate-radio{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:2px solid var(--text-low);
+  flex-shrink:0;
+}
+
+.gate-card.selected .gate-radio{
+  border-color:var(--cyan-1);
+  background:
+    radial-gradient(
+      circle,
+      var(--cyan-1) 40%,
+      transparent 44%
+    );
+}
+
+.gate-meta{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:8px;
+  font-size:11.5px;
+}
+
+.crowd-pill{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 9px;
+  border-radius:20px;
+  font-weight:700;
+}
+
+.crowd-pill.low{
+  background:rgba(63,224,160,0.12);
+  color:var(--good);
+}
+
+.crowd-pill.mid{
+  background:rgba(255,176,32,0.12);
+  color:var(--amber);
+}
+
+.crowd-pill.high{
+  background:rgba(255,107,107,0.12);
+  color:var(--danger);
+}
+
+.crowd-pill i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+/* PAYMENT */
+
+.summary-card{
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:20px;
+}
+
+.summary-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:13.5px;
+  padding:8px 0;
+  color:var(--text-mid);
+}
+
+.summary-row b{
+  color:var(--text-hi);
+  font-weight:600;
+}
+
+.summary-line{
+  height:1px;
+  background:var(--card-line);
+  margin:4px 0;
+}
+
+.summary-total{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-top:10px;
+  font-size:15px;
+  font-weight:800;
+}
+
+.summary-total span:last-child{
+  color:var(--cyan-1);
+}
+
+.pay-methods{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-bottom:8px;
+}
+
+.pay-option{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:14px;
+  padding:14px;
+  cursor:pointer;
+}
+
+.pay-option.selected{
+  border-color:var(--cyan-2);
+  background:#16233b;
+  box-shadow:0 0 0 3px rgba(63,216,255,0.12);
+}
+
+.pay-icon{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--card-2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+
+.pay-icon svg{
+  width:18px;
+  height:18px;
+  color:var(--cyan-1);
+}
+
+.pay-label{
+  font-size:14px;
+  font-weight:600;
+  flex:1;
+}
+
+.radio{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:2px solid var(--text-low);
+  flex-shrink:0;
+}
+
+.pay-option.selected .radio{
+  border-color:var(--cyan-1);
+  background:
+    radial-gradient(
+      circle,
+      var(--cyan-1) 40%,
+      transparent 44%
+    );
+}
+
+.pay-error{
+  display:none;
+  font-size:12.5px;
+  color:var(--danger);
+  background:rgba(255,107,107,0.1);
+  border:1px solid rgba(255,107,107,0.3);
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:8px;
+}
+
+.pay-error.show{
+  display:block;
+}
+
+/* TICKET */
+
+.ticket-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding-top:6px;
+}
+
+.success-icon{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:
+    linear-gradient(
+      145deg,
+      var(--good),
+      #17b980
+    );
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:16px;
+  box-shadow:0 12px 30px rgba(63,224,160,0.3);
+}
+
+.success-icon svg{
+  width:30px;
+  height:30px;
+}
+
+.ticket-wrap h2{
+  font-size:20px;
+  margin:0 0 4px;
+}
+
+.ticket-wrap p.sub{
+  color:var(--text-mid);
+  font-size:13px;
+  margin:0 0 22px;
+}
+
+.ticket{
+  width:100%;
+  background:var(--card);
+  border:1px solid var(--card-line);
+  border-radius:22px;
+  padding:22px 20px;
+  position:relative;
+  text-align:left;
+  margin-bottom:16px;
+}
+
+.ticket-route{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+
+.ticket-route .st{
+  font-size:16px;
+  font-weight:800;
+}
+
+.ticket-route .st span{
+  display:block;
+  font-size:10.5px;
+  font-weight:600;
+  color:var(--text-low);
+  letter-spacing:1px;
+  margin-bottom:2px;
+}
+
+.ticket-route .arrow{
+  color:var(--cyan-1);
+}
+
+.ticket-route .arrow svg{
+  width:20px;
+  height:20px;
+}
+
+.ticket-divider{
+  position:relative;
+  height:1px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--card-line) 0 6px,
+      transparent 6px 12px
+    );
+  margin:14px 0;
+}
+
+.notch{
+  position:absolute;
+  top:calc(50% - 10px);
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:var(--bg-0);
+}
+
+.notch.l{
+  left:-30px;
+}
+
+.notch.r{
+  right:-30px;
+}
+
+.ticket-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  margin-bottom:16px;
+}
+
+.ticket-grid div span{
+  display:block;
+  font-size:10px;
+  color:var(--text-low);
+  letter-spacing:.6px;
+  margin-bottom:3px;
+  font-weight:600;
+}
+
+.ticket-grid div b{
+  font-size:14px;
+  font-weight:700;
+}
+
+.qr-box{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  border-radius:14px;
+  padding:12px;
+  margin:0 auto;
+  width:130px;
+  height:130px;
+}
+
+.qr-box img,
+.qr-box canvas{
+  width:100% !important;
+  height:100% !important;
+  image-rendering:pixelated;
+}
+
+.ticket-id{
+  text-align:center;
+  margin-top:12px;
+  font-size:11.5px;
+  color:var(--text-low);
+  letter-spacing:1px;
+}
+
+.gate-note{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:
+    linear-gradient(
+      120deg,
+      rgba(63,216,255,0.12),
+      rgba(10,168,216,0.05)
+    );
+  border:1px solid rgba(63,216,255,0.22);
+  border-radius:14px;
+  padding:12px 14px;
+  font-size:12.5px;
+  color:var(--text-mid);
+  text-align:left;
+  margin-bottom:20px;
+}
+
+.gate-note svg{
+  width:20px;
+  height:20px;
+  color:var(--cyan-1);
+  flex-shrink:0;
+}
+
+.gate-note b{
+  color:var(--text-hi);
+}
+
+.ticket-actions{
+  display:flex;
+  gap:10px;
+  width:100%;
+}
+
+.btn-secondary{
+  flex:1;
+  background:var(--card);
+  border:1px solid var(--card-line);
+  color:var(--text-hi);
+  border-radius:14px;
+  padding:14px;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<div class="statusbar"></div>
+
+<div class="content">
+
+<!-- TOP BAR -->
+
+<div class="topbar">
+
+  <div class="back" id="backBtn">
+
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2">
+
+      <path d="M15 6l-6 6 6 6"/>
+
+    </svg>
+
+  </div>
+
+  <h2 id="topTitle">Book Flight</h2>
+
+</div>
+
+
+<!-- STEPS -->
+
+<div class="steps">
+
+  <i class="active" id="step-i-1"></i>
+  <i id="step-i-2"></i>
+  <i id="step-i-3"></i>
+  <i id="step-i-4"></i>
+  <i id="step-i-5"></i>
+
+</div>
+
+
+<!-- =====================================================
+     SCREEN 1
+===================================================== -->
+
+<div class="screen active" id="screen-1">
+
+  <div class="route-card">
+
+    <div class="route-line"></div>
+
+    <div class="route-row">
+
+      <div class="dot filled"></div>
+
+      <select id="fromCity">
+
+        <option value="" disabled selected>
+          Departure city
+        </option>
+
+        <option>Mumbai (BOM)</option>
+        <option>Delhi (DEL)</option>
+        <option>Bengaluru (BLR)</option>
+        <option>Pune (PNQ)</option>
+        <option>Hyderabad (HYD)</option>
+        <option>Chennai (MAA)</option>
+
+      </select>
+
+    </div>
+
+
+    <div class="route-divider"></div>
+
+
+    <div class="route-row">
+
+      <div class="dot"></div>
+
+      <select id="toCity">
+
+        <option value="" disabled selected>
+          Arrival city
+        </option>
+
+        <option>Mumbai (BOM)</option>
+        <option>Delhi (DEL)</option>
+        <option>Bengaluru (BLR)</option>
+        <option>Pune (PNQ)</option>
+        <option>Hyderabad (HYD)</option>
+        <option>Chennai (MAA)</option>
+
+      </select>
+
+    </div>
+
+
+    <div class="swap-btn" id="swapBtn">
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2">
+
+        <path d="M7 4v16M7 4 3 8M7 4l4 4"/>
+        <path d="M17 20V4M17 20l4-4M17 20l-4-4"/>
+
+      </svg>
+
+    </div>
+
+  </div>
+
+
+  <p class="field-label">PASSENGERS</p>
+
+
+  <div class="passenger-row">
+
+    <div class="lbl">Adults</div>
+
+    <div class="stepper">
+
+      <button id="paxMinus">−</button>
+
+      <span id="paxCount">1</span>
+
+      <button id="paxPlus">+</button>
+
+    </div>
+
+  </div>
+
+
+  <button
+    class="btn-primary"
+    id="searchFlightsBtn"
+    disabled>
+
+    Search flights
+
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="#03202b"
+      stroke-width="2.2">
+
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+
+    </svg>
+
+  </button>
+
+</div>
+
+
+<!-- =====================================================
+     SCREEN 2
+===================================================== -->
+
+<div class="screen" id="screen-2">
+
+  <p class="route-summary">
+
+    <b id="routeSummaryText"></b>
+
+  </p>
+
+
+  <div
+    class="flight-list"
+    id="flightList">
+  </div>
+
+
+  <button
+    class="btn-primary"
+    id="continueToGateBtn"
+    disabled>
+
+    Continue
+
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="#03202b"
+      stroke-width="2.2">
+
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+
+    </svg>
+
+  </button>
+
+</div>
+
+
+<!-- =====================================================
+     SCREEN 3
+===================================================== -->
+
+<div class="screen" id="screen-3">
+
+  <div class="ai-banner">
+
+    <div class="ai-icon">
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#03202b"
+        stroke-width="2">
+
+        <path d="M12 3v3"/>
+        <path d="M12 18v3"/>
+        <path d="M3 12h3"/>
+        <path d="M18 12h3"/>
+        <path d="M5.6 5.6l2.1 2.1"/>
+        <path d="M16.3 16.3l2.1 2.1"/>
+        <path d="M5.6 18.4l2.1-2.1"/>
+        <path d="M16.3 7.7l2.1-2.1"/>
+        <circle cx="12" cy="12" r="3"/>
+
+      </svg>
+
+    </div>
+
+    <div>
+      Predicted from traveller flow.
+      We've pre-selected the
+      <b>lowest-crowd</b> option.
+    </div>
+
+  </div>
+
+
+  <p class="sec-group-label">
+    SECURITY CHECKPOINT
+  </p>
+
+  <div
+    class="gate-list"
+    id="securityList">
+  </div>
+
+
+  <p class="sec-group-label">
+    BOARDING GATE
+  </p>
+
+  <div
+    class="gate-list"
+    id="gateGroupList">
+  </div>
+
+
+  <button
+    class="btn-primary"
+    id="continueToPayBtn">
+
+    Continue to payment
+
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="#03202b"
+      stroke-width="2.2">
+
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+
+    </svg>
+
+  </button>
+
+</div>
+
+
+<!-- =====================================================
+     SCREEN 4
+===================================================== -->
+
+<div class="screen" id="screen-4">
+
+  <div class="summary-card">
+
+    <div class="summary-row">
+      <span>Route</span>
+      <b id="paySummaryRoute"></b>
+    </div>
+
+    <div class="summary-row">
+      <span>Class</span>
+      <b id="paySummaryClass"></b>
+    </div>
+
+    <div class="summary-row">
+      <span>Passengers</span>
+      <b id="paySummaryPax"></b>
+    </div>
+
+    <div class="summary-line"></div>
+
+    <div class="summary-row">
+      <span>Fare</span>
+      <b id="paySummaryFare"></b>
+    </div>
+
+    <div class="summary-row">
+      <span>Taxes & fees</span>
+      <b id="paySummaryTax"></b>
+    </div>
+
+    <div class="summary-total">
+      <span>Total payable</span>
+      <span id="paySummaryTotal"></span>
+    </div>
+
+  </div>
+
+
+  <p class="field-label">
+    PAYMENT METHOD
+  </p>
+
+
+  <div class="pay-methods">
+
+    <div
+      class="pay-option selected"
+      data-method="wallet">
+
+      <div class="pay-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8">
+
+          <path d="M4 7a2 2 0 0 1 2-2h11v3H6a2 2 0 0 1 0-4h13"/>
+
+          <rect
+            x="4"
+            y="8"
+            width="16"
+            height="11"
+            rx="2"/>
+
+          <circle
+            cx="16"
+            cy="13.5"
+            r="1.3"/>
+
+        </svg>
+
+      </div>
+
+      <div
+        class="pay-label"
+        id="walletBalanceLabel">
+
+        App Wallet · loading…
+
+      </div>
+
+      <div class="radio"></div>
+
+    </div>
+
+  </div>
+
+
+  <div
+    class="pay-error"
+    id="payError">
+  </div>
+
+
+  <button
+    class="btn-primary"
+    id="payNowBtn">
+
+    <span id="payBtnText">
+      Pay & confirm
+    </span>
+
+    <svg
+      viewBox="0 0 24 24"
+      width="16"
+      height="16"
+      fill="none"
+      stroke="#03202b"
+      stroke-width="2.2">
+
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+
+    </svg>
+
+  </button>
+
+</div>
+
+
+<!-- =====================================================
+     SCREEN 5
+===================================================== -->
+
+<div class="screen" id="screen-5">
+
+  <div class="ticket-wrap">
+
+    <div class="success-icon">
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#03202b"
+        stroke-width="3">
+
+        <path d="M4 12l6 6L20 6"/>
+
+      </svg>
+
+    </div>
+
+
+    <h2>Flight booked!</h2>
+
+    <p class="sub">
+      Your boarding pass is ready.
+    </p>
+
+
+    <div class="ticket">
+
+      <div class="ticket-route">
+
+        <div class="st">
+
+          <span>FROM</span>
+
+          <span id="ticketFrom">—</span>
+
+        </div>
+
+
+        <div class="arrow">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2">
+
+            <path d="M5 12h14"/>
+            <path d="M13 6l6 6-6 6"/>
+
+          </svg>
+
+        </div>
+
+
+        <div class="st">
+
+          <span>TO</span>
+
+          <span id="ticketTo">—</span>
+
+        </div>
+
+      </div>
+
+
+      <div class="ticket-grid">
+
+        <div>
+          <span>DEPARTURE</span>
+          <b id="ticketTime">—</b>
+        </div>
+
+        <div>
+          <span>CLASS</span>
+          <b id="ticketClass">—</b>
+        </div>
+
+        <div>
+          <span>GATE</span>
+          <b id="ticketGate">—</b>
+        </div>
+
+        <div>
+          <span>SECURITY</span>
+          <b id="ticketSecurity">—</b>
+        </div>
+
+      </div>
+
+
+      <div class="ticket-divider">
+
+        <div class="notch l"></div>
+        <div class="notch r"></div>
+
+      </div>
+
+
+      <div
+        class="qr-box"
+        id="qrBox">
+      </div>
+
+
+      <p
+        class="ticket-id"
+        id="ticketId">
+
+        TICKET ID —
+
+      </p>
+
+    </div>
+
+
+    <div
+      class="gate-note"
+      id="gateNote">
+    </div>
+
+
+    <div class="ticket-actions">
+
+      <button
+        class="btn-secondary"
+        id="newBookingBtn">
+
+        Book another
+
+      </button>
+
+      <button
+        class="btn-secondary"
+        id="homeBtn">
+
+        Go home
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+</div>
+
+
+<script>
+if (window.location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.createElement('div');
+    box.textContent = 'Please run this project through FastAPI at http://127.0.0.1:8000. Do not open the HTML file directly.';
+    box.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;top:12px;padding:12px 14px;border-radius:12px;background:#2b1020;color:#fff;font:600 13px Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);';
+    document.body.appendChild(box);
+  });
+}
+
+
+/* =====================================================
+   BOOKING DATA
+===================================================== */
+
+const today = new Date();
+
+let booking = {
+
+  from: '',
+
+  to: '',
+
+  date: today.toDateString(),
+
+  pax: 1,
+
+  flight: null,
+
+  cls: null,
+
+  fare: 0,
+
+  tax: 0,
+
+  method: 'wallet',
+
+  security: null,
+
+  gate: null
+
+};
+
+
+/* =====================================================
+   DATABASE/API STORAGE
+   The FastAPI server is the only source of truth for wallet
+   balance, transactions, and tickets. No localStorage is used
+   for booking or wallet data.
+===================================================== */
+
+const API_BASE = '';
+
+async function apiJSON(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    },
+    ...options
+  });
+
+  let data = {};
+  try { data = await response.json(); } catch (_) {}
+
+  if (!response.ok) {
+    throw new Error(data.detail || data.error || 'Server request failed.');
+  }
+  return data;
+}
+
+async function getWalletBalance() {
+  const data = await apiJSON('/api/wallet');
+  return Number(data.balance || 0);
+}
+
+/* =====================================================
+   PASSENGERS
+===================================================== */
+
+const paxCount =
+  document.getElementById(
+    'paxCount'
+  );
+
+
+document
+  .getElementById('paxPlus')
+  .addEventListener(
+    'click',
+    () => {
+
+      booking.pax =
+        Math.min(
+          booking.pax + 1,
+          6
+        );
+
+      paxCount.textContent =
+        booking.pax;
+
+    }
+  );
+
+
+document
+  .getElementById('paxMinus')
+  .addEventListener(
+    'click',
+    () => {
+
+      booking.pax =
+        Math.max(
+          booking.pax - 1,
+          1
+        );
+
+      paxCount.textContent =
+        booking.pax;
+
+    }
+  );
+
+
+/* =====================================================
+   ROUTE
+===================================================== */
+
+const fromSel =
+  document.getElementById(
+    'fromCity'
+  );
+
+const toSel =
+  document.getElementById(
+    'toCity'
+  );
+
+const searchBtn =
+  document.getElementById(
+    'searchFlightsBtn'
+  );
+
+
+function checkRouteValid(){
+
+  const valid =
+    fromSel.value &&
+    toSel.value &&
+    fromSel.value !==
+    toSel.value;
+
+  searchBtn.disabled =
+    !valid;
+
+  return valid;
+
+}
+
+
+fromSel.addEventListener(
+  'change',
+  checkRouteValid
+);
+
+toSel.addEventListener(
+  'change',
+  checkRouteValid
+);
+
+
+/* SWAP */
+
+document
+  .getElementById('swapBtn')
+  .addEventListener(
+    'click',
+    () => {
+
+      const a =
+        fromSel.value;
+
+      const b =
+        toSel.value;
+
+      fromSel.value =
+        b || '';
+
+      toSel.value =
+        a || '';
+
+      checkRouteValid();
+
+    }
+  );
+
+
+/* SEARCH */
+
+searchBtn.addEventListener(
+  'click',
+  () => {
+
+    if (!checkRouteValid()) {
+      return;
+    }
+
+    booking.from =
+      fromSel.value;
+
+    booking.to =
+      toSel.value;
+
+    generateFlights();
+
+    goToScreen(2);
+
+  }
+);
+
+
+/* =====================================================
+   FLIGHTS
+===================================================== */
+
+const AIRLINES = [
+  'IndiGo',
+  'Air India',
+  'Vistara',
+  'SpiceJet'
+];
+
+
+function generateFlights(){
+
+  document
+    .getElementById(
+      'routeSummaryText'
+    )
+    .textContent =
+      `${booking.from} → ${booking.to} · ${booking.date}`;
+
+
+  const list =
+    document.getElementById(
+      'flightList'
+    );
+
+  list.innerHTML = '';
+
+
+  const now =
+    new Date();
+
+
+  for(
+    let i = 0;
+    i < 4;
+    i++
+  ){
+
+    const dep =
+      new Date(
+        now.getTime() +
+        (i + 2) *
+        70 *
+        60000
+      );
+
+
+    const durMin =
+      90 + i * 15;
+
+
+    const arr =
+      new Date(
+        dep.getTime() +
+        durMin * 60000
+      );
+
+
+    const economy =
+      3200 + i * 450;
+
+
+    const business =
+      Math.floor(
+        economy * 3.1
+      );
+
+
+    const airline =
+      AIRLINES[
+        i % AIRLINES.length
+      ];
+
+
+    const flightNo =
+      airline
+        .slice(0,2)
+        .toUpperCase() +
+      (100 + i * 37);
+
+
+    const fromMatch =
+      booking.from.match(
+        /\(([^)]+)\)/
+      );
+
+    const toMatch =
+      booking.to.match(
+        /\(([^)]+)\)/
+      );
+
+
+    const fromCode =
+      fromMatch
+        ? fromMatch[1]
+        : '---';
+
+
+    const toCode =
+      toMatch
+        ? toMatch[1]
+        : '---';
+
+
+    const card =
+      document.createElement(
+        'div'
+      );
+
+    card.className =
+      'flight-card';
+
+    card.dataset.index =
+      i;
+
+
+    card.innerHTML = `
+
+      <div class="flight-top">
+
+        <div class="airline">
+
+          <div class="badge">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#03202b"
+              stroke-width="2">
+
+              <path
+                d="M2 16.5
+                   21.5 8.2
+                   c1.1-.5
+                   2.5.6
+                   2.1 1.7
+                   L21.5 16"/>
+
+            </svg>
+
+          </div>
+
+          ${airline}
+
+        </div>
+
+        <div class="flight-num">
+
+          ${flightNo}
+
+        </div>
+
+      </div>
+
+
+      <div class="flight-times">
+
+        <div class="ft-block">
+
+          <div class="time">
+
+            ${dep.toLocaleTimeString(
+              [],
+              {
+                hour:'2-digit',
+                minute:'2-digit'
+              }
+            )}
+
+          </div>
+
+          <div class="code">
+            ${fromCode}
+          </div>
+
+        </div>
+
+
+        <div class="ft-line">
+
+          <div class="dur">
+
+            ${Math.floor(durMin/60)}h
+            ${durMin%60}m
+
+          </div>
+
+          <div class="bar"></div>
+
+          <div class="stops">
+            Non-stop
+          </div>
+
+        </div>
+
+
+        <div class="ft-block">
+
+          <div class="time">
+
+            ${arr.toLocaleTimeString(
+              [],
+              {
+                hour:'2-digit',
+                minute:'2-digit'
+              }
+            )}
+
+          </div>
+
+          <div class="code">
+            ${toCode}
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="class-options">
+
+        <div
+          class="class-chip economy"
+          data-class="Economy"
+          data-price="${economy}">
+
+          <div class="cname">
+            ECONOMY
+          </div>
+
+          <div class="cprice">
+            ₹${economy.toLocaleString('en-IN')}
+          </div>
+
+        </div>
+
+
+        <div
+          class="class-chip business"
+          data-class="Business"
+          data-price="${business}">
+
+          <div class="cname">
+            BUSINESS
+          </div>
+
+          <div class="cprice">
+            ₹${business.toLocaleString('en-IN')}
+          </div>
+
+        </div>
+
+      </div>
+
+    `;
+
+
+    list.appendChild(card);
+
+  }
+
+
+  /* CLASS SELECTION */
+
+  list
+    .querySelectorAll(
+      '.class-chip'
+    )
+    .forEach(
+      chip => {
+
+        chip.addEventListener(
+          'click',
+          () => {
+
+            const parentCard =
+              chip.closest(
+                '.flight-card'
+              );
+
+
+            parentCard
+              .querySelectorAll(
+                '.class-chip'
+              )
+              .forEach(
+                c =>
+                  c.classList.remove(
+                    'selected'
+                  )
+              );
+
+
+            chip.classList.add(
+              'selected'
+            );
+
+
+            list
+              .querySelectorAll(
+                '.flight-card'
+              )
+              .forEach(
+                c => {
+
+                  if(
+                    c !== parentCard
+                  ){
+
+                    c
+                      .querySelectorAll(
+                        '.class-chip'
+                      )
+                      .forEach(
+                        cc =>
+                          cc.classList.remove(
+                            'selected'
+                          )
+                      );
+
+                  }
+
+                }
+              );
+
+
+            const times =
+              parentCard
+                .querySelectorAll(
+                  '.ft-block .time'
+                );
+
+
+            booking.flight = {
+
+              index:
+                parentCard.dataset.index,
+
+              dep:
+                times[0].textContent,
+
+              arr:
+                times[1].textContent,
+
+              airline:
+                airlineName(
+                  parentCard
+                ),
+
+              flightNo:
+                parentCard
+                  .querySelector(
+                    '.flight-num'
+                  )
+                  .textContent
+                  .trim()
+
+            };
+
+
+            booking.cls =
+              chip.dataset.class;
+
+
+            booking.fare =
+              parseInt(
+                chip.dataset.price,
+                10
+              ) *
+              booking.pax;
+
+
+            document
+              .getElementById(
+                'continueToGateBtn'
+              )
+              .disabled = false;
+
+          }
+        );
+
+      }
+    );
+
+}
+
+
+function airlineName(card){
+
+  return card
+    .querySelector(
+      '.airline'
+    )
+    .textContent
+    .trim()
+    .replace(
+      /\s+/g,
+      ' '
+    );
+
+}
+
+
+/* CONTINUE */
+
+document
+  .getElementById(
+    'continueToGateBtn'
+  )
+  .addEventListener(
+    'click',
+    () => {
+
+      generateGateInfo();
+
+      goToScreen(3);
+
+    }
+  );
+
+
+/* =====================================================
+   GATE / SECURITY
+===================================================== */
+
+function generateGateInfo(){
+
+  const securityOptions = [
+
+    {
+      name:'Security Check-in A',
+      wait:'4 min',
+      crowd:'low'
+    },
+
+    {
+      name:'Security Check-in B',
+      wait:'11 min',
+      crowd:'mid'
+    },
+
+    {
+      name:'Security Check-in C',
+      wait:'19 min',
+      crowd:'high'
+    }
+
+  ];
+
+
+  const gateOptions = [
+
+    {
+      name:'Gate 14',
+      wait:'3 min walk',
+      crowd:'low'
+    },
+
+    {
+      name:'Gate 22',
+      wait:'9 min walk',
+      crowd:'mid'
+    }
+
+  ];
+
+
+  renderGateGroup(
+    'securityList',
+    securityOptions,
+    'security'
+  );
+
+
+  renderGateGroup(
+    'gateGroupList',
+    gateOptions,
+    'gate'
+  );
+
+}
+
+
+function renderGateGroup(
+  containerId,
+  options,
+  type
+){
+
+  const container =
+    document.getElementById(
+      containerId
+    );
+
+  container.innerHTML = '';
+
+
+  let bestIdx = 0;
+
+  let bestScore = -1;
+
+
+  options.forEach(
+    (o,i) => {
+
+      const score =
+        o.crowd === 'low'
+          ? 3
+          : o.crowd === 'mid'
+            ? 2
+            : 1;
+
+
+      if(
+        score > bestScore
+      ){
+
+        bestScore =
+          score;
+
+        bestIdx =
+          i;
+
+      }
+
+    }
+  );
+
+
+  options.forEach(
+    (o,i) => {
+
+      const isBest =
+        i === bestIdx;
+
+
+      const card =
+        document.createElement(
+          'div'
+        );
+
+
+      card.className =
+        'gate-card' +
+        (
+          isBest
+            ? ' recommended selected'
+            : ''
+        );
+
+
+      card.innerHTML = `
+
+        ${
+          isBest
+            ? `
+              <div class="tag-best">
+                ⚡ AI PICK — LEAST CROWDED
+              </div>
+            `
+            : ''
+        }
+
+
+        <div class="gate-top">
+
+          <div class="gate-name">
+            ${o.name}
+          </div>
+
+          <div class="gate-wait">
+            ${o.wait}
+          </div>
+
+          <div class="gate-radio"></div>
+
+        </div>
+
+
+        <div class="gate-meta">
+
+          <div
+            class="crowd-pill ${o.crowd}">
+
+            <i></i>
+
+            ${
+              o.crowd === 'low'
+                ? 'Low crowd'
+                : o.crowd === 'mid'
+                  ? 'Moderate crowd'
+                  : 'High crowd'
+            }
+
+          </div>
+
+        </div>
+
+      `;
+
+
+      card.addEventListener(
+        'click',
+        () => {
+
+          container
+            .querySelectorAll(
+              '.gate-card'
+            )
+            .forEach(
+              c =>
+                c.classList.remove(
+                  'selected'
+                )
+            );
+
+
+          card.classList.add(
+            'selected'
+          );
+
+
+          if(
+            type === 'security'
+          ){
+
+            booking.security =
+              o.name;
+
+          }else{
+
+            booking.gate =
+              o.name;
+
+          }
+
+        }
+      );
+
+
+      if(isBest){
+
+        if(
+          type === 'security'
+        ){
+
+          booking.security =
+            o.name;
+
+        }else{
+
+          booking.gate =
+            o.name;
+
+        }
+
+      }
+
+
+      container.appendChild(
+        card
+      );
+
+    }
+  );
+
+}
+
+
+/* =====================================================
+   PAYMENT SUMMARY
+===================================================== */
+
+document
+  .getElementById(
+    'continueToPayBtn'
+  )
+  .addEventListener(
+    'click',
+    async () => {
+
+      document
+        .getElementById(
+          'paySummaryRoute'
+        )
+        .textContent =
+          `${booking.from} → ${booking.to}`;
+
+
+      document
+        .getElementById(
+          'paySummaryClass'
+        )
+        .textContent =
+          booking.cls;
+
+
+      document
+        .getElementById(
+          'paySummaryPax'
+        )
+        .textContent =
+          booking.pax;
+
+
+      document
+        .getElementById(
+          'paySummaryFare'
+        )
+        .textContent =
+          `₹${booking.fare.toLocaleString('en-IN')}`;
+
+
+      const tax =
+        Math.round(
+          booking.fare * 0.08
+        );
+
+
+      booking.tax =
+        tax;
+
+
+      document
+        .getElementById(
+          'paySummaryTax'
+        )
+        .textContent =
+          `₹${tax.toLocaleString('en-IN')}`;
+
+
+      const total =
+        booking.fare +
+        tax;
+
+
+      document
+        .getElementById(
+          'paySummaryTotal'
+        )
+        .textContent =
+          `₹${total.toLocaleString('en-IN')}`;
+
+
+      const balance =
+        await getWalletBalance();
+
+
+      document
+        .getElementById(
+          'walletBalanceLabel'
+        )
+        .textContent =
+          `App Wallet · ₹${balance.toLocaleString('en-IN')} available`;
+
+
+      document
+        .getElementById(
+          'payError'
+        )
+        .classList.remove(
+          'show'
+        );
+
+
+      goToScreen(4);
+
+    }
+  );
+
+
+/* =====================================================
+   PAYMENT METHOD
+===================================================== */
+
+document
+  .querySelectorAll(
+    '.pay-option'
+  )
+  .forEach(
+    option => {
+
+      option.addEventListener(
+        'click',
+        () => {
+
+          document
+            .querySelectorAll(
+              '.pay-option'
+            )
+            .forEach(
+              o =>
+                o.classList.remove(
+                  'selected'
+                )
+            );
+
+
+          option.classList.add(
+            'selected'
+          );
+
+
+          booking.method =
+            option.dataset.method;
+
+        }
+      );
+
+    }
+  );
+
+
+/* =====================================================
+   PAY NOW
+   Wallet deduction + flight ticket insertion happen on
+   the FastAPI server in one database transaction.
+===================================================== */
+
+document
+  .getElementById('payNowBtn')
+  .addEventListener('click', async () => {
+
+    const btn = document.getElementById('payNowBtn');
+    const btnText = document.getElementById('payBtnText');
+    const errorBox = document.getElementById('payError');
+
+    errorBox.classList.remove('show');
+
+    const total = booking.fare + (booking.tax || 0);
+
+    btn.disabled = true;
+    btnText.textContent = 'Processing payment…';
+
+    try {
+      const result = await apiJSON('/api/book-flight', {
+        method: 'POST',
+        body: JSON.stringify({
+          from_city: booking.from,
+          to_city: booking.to,
+          airline: booking.flight.airline,
+          flight_no: booking.flight.flightNo,
+          departure: booking.flight.dep,
+          arrival: booking.flight.arr,
+          travel_date: booking.date,
+          travel_class: booking.cls,
+          passengers: booking.pax,
+          fare: booking.fare,
+          tax: booking.tax || 0,
+          gate: booking.gate,
+          security: booking.security,
+          payment_method: booking.method || 'wallet'
+        })
+      });
+
+      btnText.textContent = 'Pay & confirm';
+      await buildTicket(result);
+      goToScreen(5);
+
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.classList.add('show');
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = 'Pay & confirm';
+    }
+  });
+
+
+/* =====================================================
+   BUILD TICKET
+===================================================== */
+
+async function buildTicket(serverTicket){
+
+  const fromName =
+    booking.from.split(
+      ' ('
+    )[0];
+
+
+  const toName =
+    booking.to.split(
+      ' ('
+    )[0];
+
+
+  document
+    .getElementById(
+      'ticketFrom'
+    )
+    .textContent =
+      fromName;
+
+
+  document
+    .getElementById(
+      'ticketTo'
+    )
+    .textContent =
+      toName;
+
+
+  document
+    .getElementById(
+      'ticketTime'
+    )
+    .textContent =
+      booking.flight.dep;
+
+
+  document
+    .getElementById(
+      'ticketClass'
+    )
+    .textContent =
+      booking.cls;
+
+
+  document
+    .getElementById(
+      'ticketGate'
+    )
+    .textContent =
+      booking.gate;
+
+
+  document
+    .getElementById(
+      'ticketSecurity'
+    )
+    .textContent =
+      booking.security;
+
+
+  /* UNIQUE TICKET ID */
+
+  const ticketId = serverTicket.ticket_no;
+
+
+  document
+    .getElementById(
+      'ticketId'
+    )
+    .textContent =
+      `TICKET ID ${ticketId}`;
+
+
+  const total =
+    booking.fare +
+    (booking.tax || 0);
+
+
+  /* ===================================================
+     DISPLAY THE SERVER-CREATED TICKET
+     The ticket has already been permanently inserted into
+     SQLite by /api/book-flight. Do not save it to browser
+     storage. Tickets.html reads it from /api/tickets.
+  =================================================== */
+
+  const ticketData = {
+    id: ticketId,
+    type: 'flight',
+    title: `${fromName} → ${toName}`,
+    from: fromName,
+    to: toName,
+    fromCode: booking.from.match(/\(([^)]+)\)/)?.[1] || '',
+    toCode: booking.to.match(/\(([^)]+)\)/)?.[1] || '',
+    airline: booking.flight.airline,
+    flightNo: booking.flight.flightNo,
+    departure: booking.flight.dep,
+    arrival: booking.flight.arr,
+    date: booking.date,
+    class: booking.cls,
+    passengers: booking.pax,
+    fare: booking.fare,
+    tax: booking.tax || 0,
+    total: serverTicket.total,
+    gate: booking.gate,
+    security: booking.security,
+    paymentMethod: booking.method || 'wallet',
+    status: 'Confirmed',
+    bookedAt: serverTicket.bookedAt
+  };
+
+
+  /* ===================================================
+     QR CODE
+  =================================================== */
+
+  const qrPayload = [
+
+    `TICKET:${ticketId}`,
+
+    `TYPE:FLIGHT`,
+
+    `AIRLINE:${booking.flight.airline}`,
+
+    `FLIGHT:${booking.flight.flightNo}`,
+
+    `FROM:${booking.from}`,
+
+    `TO:${booking.to}`,
+
+    `DATE:${booking.date}`,
+
+    `DEPARTURE:${booking.flight.dep}`,
+
+    `ARRIVAL:${booking.flight.arr}`,
+
+    `CLASS:${booking.cls}`,
+
+    `PASSENGERS:${booking.pax}`,
+
+    `GATE:${booking.gate}`,
+
+    `SECURITY:${booking.security}`,
+
+    `TOTAL:${total}`,
+
+    `STATUS:CONFIRMED`
+
+  ].join('|');
+
+
+  renderQR(
+    'qrBox',
+    qrPayload
+  );
+
+
+  /* GATE NOTE */
+
+  document
+    .getElementById(
+      'gateNote'
+    )
+    .innerHTML = `
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8">
+
+        <path
+          d="M12 2 2 7l10 5 10-5-10-5Z"/>
+
+        <path
+          d="M2 17l10 5 10-5"/>
+
+        <path
+          d="M2 12l10 5 10-5"/>
+
+      </svg>
+
+      <div>
+
+        Use
+        <b>${booking.security}</b>
+        for security and head to
+        <b>${booking.gate}</b>.
+
+        Your ticket has been saved
+        successfully.
+
+      </div>
+
+  `;
+
+}
+
+
+/* =====================================================
+   QR CODE
+===================================================== */
+
+function renderQR(
+  containerId,
+  text
+){
+
+  const element =
+    document.getElementById(
+      containerId
+    );
+
+
+  element.innerHTML = '';
+
+
+  new QRCode(
+    element,
+    {
+
+      text:
+        text,
+
+      width:
+        130,
+
+      height:
+        130,
+
+      colorDark:
+        '#0b1220',
+
+      colorLight:
+        '#ffffff',
+
+      correctLevel:
+        QRCode.CorrectLevel.M
+
+    }
+  );
+
+}
+
+
+/* =====================================================
+   NEW BOOKING
+===================================================== */
+
+document
+  .getElementById(
+    'newBookingBtn'
+  )
+  .addEventListener(
+    'click',
+    () => {
+
+      fromSel.value =
+        '';
+
+      toSel.value =
+        '';
+
+
+      searchBtn.disabled =
+        true;
+
+
+      booking = {
+
+        from:'',
+
+        to:'',
+
+        date:
+          today.toDateString(),
+
+        pax:1,
+
+        flight:null,
+
+        cls:null,
+
+        fare:0,
+
+        tax:0,
+
+        method:'wallet',
+
+        security:null,
+
+        gate:null
+
+      };
+
+
+      paxCount.textContent =
+        '1';
+
+
+      document
+        .getElementById(
+          'continueToGateBtn'
+        )
+        .disabled = true;
+
+
+      goToScreen(1);
+
+    }
+  );
+
+
+/* =====================================================
+   HOME
+===================================================== */
+
+document
+  .getElementById(
+    'homeBtn'
+  )
+  .addEventListener(
+    'click',
+    () => {
+
+      window.location.href =
+        '/home';
+
+    }
+  );
+
+
+/* =====================================================
+   NAVIGATION
+===================================================== */
+
+const titles = [
+
+  'Book Flight',
+
+  'Choose flight',
+
+  'Gate & security',
+
+  'Payment',
+
+  'Boarding pass'
+
+];
+
+
+let currentScreen = 1;
+
+
+function goToScreen(number){
+
+  for(
+    let i = 1;
+    i <= 5;
+    i++
+  ){
+
+    document
+      .getElementById(
+        `screen-${i}`
+      )
+      .classList.toggle(
+        'active',
+        i === number
+      );
+
+
+    document
+      .getElementById(
+        `step-i-${i}`
+      )
+      .classList.toggle(
+        'active',
+        i <= number
+      );
+
+  }
+
+
+  document
+    .getElementById(
+      'topTitle'
+    )
+    .textContent =
+      titles[number - 1];
+
+
+  document
+    .getElementById(
+      'backBtn'
+    )
+    .style.visibility =
+      number === 5
+        ? 'hidden'
+        : 'visible';
+
+
+  currentScreen =
+    number;
+
+}
+
+
+/* BACK BUTTON */
+
+document
+  .getElementById(
+    'backBtn'
+  )
+  .addEventListener(
+    'click',
+    () => {
+
+      if(
+        currentScreen > 1
+      ){
+
+        goToScreen(
+          currentScreen - 1
+        );
+
+      }else{
+
+        window.location.href =
+          '/home';
+
+      }
+
+    }
+  );
+
+</script>
+
+</body>
+</html>

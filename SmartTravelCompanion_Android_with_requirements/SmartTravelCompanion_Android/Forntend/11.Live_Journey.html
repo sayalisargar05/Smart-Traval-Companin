@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Metro Journey | Smart Travel Companion</title>
+
+<!-- Leaflet CSS (CDN) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #0b1220;
+    --card-bg: #111b2e;
+    --card-bg-2: #0e1728;
+    --primary: #3b82f6;
+    --primary-dark: #1d4ed8;
+    --accent: #22d3ee;
+    --text-main: #e6ecf7;
+    --text-muted: #8ea0c2;
+    --border: #1f2c47;
+    --success: #22c55e;
+    --danger: #f87171;
+    --warn: #f59e0b;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    font-family: 'Poppins', 'Segoe UI', sans-serif;
+    background: #05070d;
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+  }
+
+  /* App-width shell — matches a typical mobile app frame size (~390px)
+     like the reference design, centered on the page, no device bezel. */
+  .app-shell{
+    width: 390px;
+    max-width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    box-shadow: 0 0 60px rgba(0,0,0,0.5);
+    padding-bottom: 40px;
+  }
+
+  header.app-header{
+    background: linear-gradient(135deg, #14213f, #0b1a33 55%, #0a2a3d);
+    color: #fff;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .home-btn{
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: #f1f5fb;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .home-btn:hover{
+    background: rgba(255,255,255,0.14);
+    transform: translateY(-50%) translateX(-1px);
+  }
+
+  .home-btn svg{
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  header.app-header h1{
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: #f1f5fb;
+  }
+
+  header.app-header p{
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .container{
+    padding: 20px 16px;
+  }
+
+  .card{
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .selector-grid{
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .field label{
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  select{
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg-2);
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.15s ease;
+    appearance: none;
+  }
+
+  select:focus{ border-color: var(--primary); }
+
+  .btn-start{
+    padding: 12px 26px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(59, 130, 246, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    width: 100%;
+  }
+
+  .btn-start:hover{ transform: translateY(-1px); }
+  .btn-start:disabled{ opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  #statusMsg{
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    min-height: 18px;
+  }
+
+  #statusMsg.error{
+    color: var(--danger);
+    font-weight: 600;
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: inline-block;
+  }
+
+  #map{
+    width: 100%;
+    height: 320px;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .map-card{ padding: 10px; }
+
+  /* Real OpenStreetMap tiles, tinted dark to match the app theme.
+     (Using the standard OSM tile server keeps the map genuinely real
+     and reliable — the color is just a CSS filter on top of it.) */
+  .leaflet-tile-pane{
+    filter: invert(1) hue-rotate(200deg) brightness(0.92) contrast(0.92) saturate(0.9);
+  }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip{
+    background: var(--card-bg-2);
+    color: var(--text-main);
+  }
+  .leaflet-control-attribution{
+    background: rgba(11,18,32,0.8) !important;
+    color: var(--text-muted) !important;
+  }
+  .leaflet-control-attribution a{ color: var(--accent) !important; }
+  .leaflet-control-zoom a{
+    background: var(--card-bg-2) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border) !important;
+  }
+
+  .legend{
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding: 10px 12px 2px;
+  }
+
+  .legend span{ display:flex; align-items:center; gap:6px; }
+  .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+
+  .journey-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .info-box{
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .info-box .label{
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .info-box .value{
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .info-box.current .value{ color: var(--accent); }
+  .info-box.next .value{ color: var(--primary); }
+
+  .progress-wrap{ margin-top: 8px; }
+
+  .progress-track{
+    width: 100%;
+    height: 12px;
+    background: var(--card-bg-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .progress-fill{
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    border-radius: 20px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-label{
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .metro-divicon{
+    font-size: 22px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5));
+  }
+
+  footer.note{
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+  footer.note code{ color: var(--accent); }
+
+  @media (max-width: 420px){
+    .app-shell{ width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+<header class="app-header">
+  <a href="/" class="home-btn" id="homeBtn" title="Back to home" aria-label="Back to home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5"></path>
+      <path d="M12 19l-7-7 7-7"></path>
+    </svg>
+  </a>
+  <h1>🚇 Live Metro Journey</h1>
+  <p>Smart Travel Companion &mdash; Pune Metro</p>
+</header>
+
+<div class="container">
+
+  <!-- Station selection -->
+  <div class="card">
+    <div class="selector-grid">
+      <div class="field">
+        <label for="fromStation">From</label>
+        <select id="fromStation">
+          <option value="">Select starting metro station</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="toStation">To</label>
+        <select id="toStation">
+          <option value="">Select destination metro station</option>
+        </select>
+      </div>
+      <button class="btn-start" id="startBtn">Start Journey</button>
+    </div>
+    <div id="statusMsg"></div>
+  </div>
+
+  <!-- Map -->
+  <div class="card map-card">
+    <div id="map"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#8b5cf6"></span> Purple Line</span>
+      <span><span class="dot" style="background:#22d3ee"></span> Aqua Line</span>
+      <span><span class="dot" style="background:#f59e0b"></span> Selected Route</span>
+      <span>🚇 Live Train Position</span>
+    </div>
+  </div>
+
+  <!-- Journey information -->
+  <div class="card">
+    <div class="journey-grid">
+      <div class="info-box current">
+        <div class="label">Current Station</div>
+        <div class="value" id="currentStation">—</div>
+      </div>
+      <div class="info-box next">
+        <div class="label">Next Station</div>
+        <div class="value" id="nextStation">—</div>
+      </div>
+      <div class="info-box">
+        <div class="label">Stations Remaining</div>
+        <div class="value" id="stationsRemaining">—</div>
+      </div>
+      <div class="info-box">
+        <div class="label">Estimated Time</div>
+        <div class="value" id="estimatedTime">—</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label">
+        <span>Journey Progress</span>
+        <span id="progressPercent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="note">Demo simulation &mdash; positions are generated locally. Replace <code>MetroDataProvider</code> with a live API/FastAPI backend to go live.</footer>
+</div>
+
+</div><!-- /.app-shell -->
+
+<!-- Leaflet JS (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+
+<script>
+/* ==========================================================================
+   PUNE METRO STATION DATA
+   Real station names + approximate real-world latitude/longitude
+   (sourced from public Pune Metro / MAHA-METRO station information).
+   Two lines are included:
+     - purple: PCMC <-> Swargate (North-South corridor)
+     - aqua:   Vanaz <-> Ramwadi (East-West corridor)
+   Civil Court is the interchange station shared by both lines.
+   ========================================================================== */
+
+const purpleLine = [
+  { name: "PCMC", lat: 18.6294, lng: 73.8033 },
+  { name: "Sant Tukaram Nagar", lat: 18.6146, lng: 73.8158 },
+  { name: "Bhosari", lat: 18.6094, lng: 73.8201 },
+  { name: "Kasarwadi", lat: 18.5997, lng: 73.8273 },
+  { name: "Phugewadi", lat: 18.5912, lng: 73.8312 },
+  { name: "Dapodi", lat: 18.58376, lng: 73.83383 },
+  { name: "Bopodi", lat: 18.56974, lng: 73.83813 },
+  { name: "Range Hill", lat: 18.5522, lng: 73.8432 },
+  { name: "Shivaji Nagar", lat: 18.53269, lng: 73.84955 },
+  { name: "Civil Court", lat: 18.52689, lng: 73.85802 },
+  { name: "Mandai", lat: 18.51302, lng: 73.85689 },
+  { name: "Swargate", lat: 18.49959, lng: 73.85781 }
+];
+
+const aquaLine = [
+  { name: "Vanaz", lat: 18.50710, lng: 73.80527 },
+  { name: "Anand Nagar", lat: 18.50963, lng: 73.81408 },
+  { name: "Nal Stop", lat: 18.50725, lng: 73.82867 },
+  { name: "Civil Court", lat: 18.52689, lng: 73.85802 },
+  { name: "Pune Railway Station", lat: 18.52969, lng: 73.87256 },
+  { name: "Ramwadi", lat: 18.557144, lng: 73.909680 }
+];
+
+// Merge into a single lookup so dropdowns show every unique station once.
+const allStationsMap = new Map();
+[...purpleLine, ...aquaLine].forEach(st => {
+  if (!allStationsMap.has(st.name)) allStationsMap.set(st.name, st);
+});
+const allStations = [...allStationsMap.values()];
+
+/* ==========================================================================
+   MAP SETUP (Leaflet + the REAL, standard OpenStreetMap tile server)
+   A CSS filter (see .leaflet-tile-pane above) tints the genuine tiles
+   dark to match the app theme, instead of relying on a different tile
+   provider that may not always be reachable.
+   ========================================================================== */
+
+const map = L.map('map', { scrollWheelZoom: true }).setView([18.565, 73.845], 12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+function stationMarkerIcon(color){
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:14px;height:14px;background:${color};border:2px solid #0b1220;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,0.2);"></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7]
+  });
+}
+
+const stationMarkers = {}; // name -> L.marker
+
+function drawLine(stations, color){
+  const latlngs = stations.map(s => [s.lat, s.lng]);
+  L.polyline(latlngs, { color: color, weight: 4, opacity: 0.9 }).addTo(map);
+
+  stations.forEach(st => {
+    if (stationMarkers[st.name]) return; // avoid duplicate marker at interchange
+    const marker = L.marker([st.lat, st.lng], { icon: stationMarkerIcon(color) })
+      .addTo(map)
+      .bindPopup(`<strong>${st.name}</strong>`);
+    stationMarkers[st.name] = marker;
+  });
+}
+
+drawLine(purpleLine, "#8b5cf6");
+drawLine(aquaLine, "#22d3ee");
+
+// Layer for the highlighted selected route (redrawn each time a journey starts)
+let selectedRouteLayer = null;
+
+// Metro train marker (emoji icon), hidden until a journey starts
+const metroIcon = L.divIcon({
+  className: '',
+  html: '<div class="metro-divicon">🚇</div>',
+  iconSize: [26, 26],
+  iconAnchor: [13, 13]
+});
+let metroMarker = null;
+
+/* ==========================================================================
+   ROUTE BUILDING
+   Finds an ordered path of stations between "from" and "to".
+   Handles same-line trips directly, and cross-line trips via the
+   Civil Court interchange (Purple Line <-> Aqua Line).
+   ========================================================================== */
+
+function indexOnLine(line, name){
+  return line.findIndex(s => s.name === name);
+}
+
+function sliceLine(line, fromName, toName){
+  const i = indexOnLine(line, fromName);
+  const j = indexOnLine(line, toName);
+  if (i === -1 || j === -1) return null;
+  return i <= j ? line.slice(i, j + 1) : line.slice(j, i + 1).reverse();
+}
+
+function lineContains(line, name){
+  return indexOnLine(line, name) !== -1;
+}
+
+function buildRoute(fromName, toName){
+  const onPurpleFrom = lineContains(purpleLine, fromName);
+  const onPurpleTo   = lineContains(purpleLine, toName);
+  const onAquaFrom   = lineContains(aquaLine, fromName);
+  const onAquaTo     = lineContains(aquaLine, toName);
+
+  // Same line trips (covers Civil Court too, since it exists on both)
+  if (onPurpleFrom && onPurpleTo) return sliceLine(purpleLine, fromName, toName);
+  if (onAquaFrom && onAquaTo)     return sliceLine(aquaLine, fromName, toName);
+
+  // Cross-line trip via Civil Court interchange
+  if (onPurpleFrom && onAquaTo){
+    const part1 = sliceLine(purpleLine, fromName, "Civil Court");
+    const part2 = sliceLine(aquaLine, "Civil Court", toName);
+    return part1.concat(part2.slice(1)); // avoid duplicate interchange station
+  }
+  if (onAquaFrom && onPurpleTo){
+    const part1 = sliceLine(aquaLine, fromName, "Civil Court");
+    const part2 = sliceLine(purpleLine, "Civil Court", toName);
+    return part1.concat(part2.slice(1));
+  }
+
+  return null; // no valid path found
+}
+
+/* ==========================================================================
+   METRO DATA PROVIDER  (⭐ swap this out for a real backend later)
+
+   This object is the ONLY place that decides where the train currently
+   is. Right now it simulates movement locally with setInterval().
+
+   TO GO LIVE LATER:
+   Replace the body of `start()` / the tick logic with calls to your
+   real-time API, e.g.:
+
+     async function tick() {
+       const res = await fetch(`/api/metro/live?from=${from}&to=${to}`);
+       const data = await res.json(); // { currentIndex, progressPercent, etaMinutes }
+       applyState(data);
+     }
+
+   Everything below (`applyState`, UI updates, map marker movement)
+   already expects exactly this shape of data, so the rest of the
+   app does not need to change.
+   ========================================================================== */
+
+const MetroDataProvider = {
+  route: [],
+  currentIndex: 0,      // index of the station the train just left / is at
+  segmentProgress: 0,   // 0 -> 1 progress between currentIndex and currentIndex+1
+  timer: null,
+  speedMsPerTick: 700,   // simulation tick speed (higher = slower ticking)
+  progressStep: 0.02,    // how much segmentProgress increases per tick (lower = slower travel between stations)
+
+  setRoute(route){
+    this.route = route;
+    this.currentIndex = 0;
+    this.segmentProgress = 0;
+  },
+
+  start(onUpdate){
+    this.stop();
+    onUpdate(this.getState()); // initial state immediately
+    this.timer = setInterval(() => {
+      if (this.currentIndex >= this.route.length - 1){
+        this.stop();
+        onUpdate(this.getState());
+        return;
+      }
+      this.segmentProgress += this.progressStep;
+      if (this.segmentProgress >= 1){
+        this.segmentProgress = 0;
+        this.currentIndex += 1;
+      }
+      onUpdate(this.getState());
+    }, this.speedMsPerTick);
+  },
+
+  stop(){
+    if (this.timer){ clearInterval(this.timer); this.timer = null; }
+  },
+
+  getState(){
+    const total = this.route.length - 1;
+    const overallProgress = total === 0 ? 1 :
+      (this.currentIndex + this.segmentProgress) / total;
+
+    const current = this.route[this.currentIndex];
+    const next = this.route[this.currentIndex + 1] || null;
+    const remaining = Math.max(this.route.length - 1 - this.currentIndex, 0);
+
+    // Rough ETA estimate: ~2.5 min per remaining station, minus segment progress
+    const etaMinutes = Math.max(
+      Math.round((remaining - this.segmentProgress) * 2.5), 0
+    );
+
+    // Interpolated lat/lng for smooth marker movement between stations
+    let lat = current.lat, lng = current.lng;
+    if (next){
+      lat = current.lat + (next.lat - current.lat) * this.segmentProgress;
+      lng = current.lng + (next.lng - current.lng) * this.segmentProgress;
+    }
+
+    return {
+      currentIndex: this.currentIndex,
+      currentStationName: current.name,
+      nextStationName: next ? next.name : "Destination reached",
+      stationsRemaining: remaining,
+      progressPercent: Math.round(overallProgress * 100),
+      etaMinutes,
+      position: { lat, lng },
+      finished: !next
+    };
+  }
+};
+
+/* ==========================================================================
+   UI WIRING
+   ========================================================================== */
+
+const fromSelect = document.getElementById('fromStation');
+const toSelect = document.getElementById('toStation');
+const startBtn = document.getElementById('startBtn');
+const statusMsg = document.getElementById('statusMsg');
+const homeBtn = document.getElementById('homeBtn');
+
+// Redirect to the home page. Swap "/" for your real home route if this
+// app is mounted somewhere other than the site root.
+homeBtn.addEventListener('click', function(e){
+  e.preventDefault();
+  window.location.href = '/';
+});
+
+allStations.forEach(st => {
+  const opt1 = document.createElement('option');
+  opt1.value = st.name; opt1.textContent = st.name;
+  fromSelect.appendChild(opt1);
+
+  const opt2 = document.createElement('option');
+  opt2.value = st.name; opt2.textContent = st.name;
+  toSelect.appendChild(opt2);
+});
+
+function setStatus(message, isError){
+  statusMsg.textContent = message;
+  statusMsg.classList.toggle('error', !!isError);
+}
+
+function applyState(state){
+  document.getElementById('currentStation').textContent = state.currentStationName;
+  document.getElementById('nextStation').textContent = state.nextStationName;
+  document.getElementById('stationsRemaining').textContent = state.stationsRemaining;
+  document.getElementById('estimatedTime').textContent =
+    state.finished ? "Arrived" : `${state.etaMinutes} minutes`;
+  document.getElementById('progressFill').style.width = state.progressPercent + '%';
+  document.getElementById('progressPercent').textContent = state.progressPercent + '%';
+
+  // Move the metro marker
+  if (metroMarker){
+    metroMarker.setLatLng([state.position.lat, state.position.lng]);
+  }
+
+  if (state.finished){
+    setStatus(`Arrived at ${state.currentStationName}. Journey complete.`, false);
+    startBtn.disabled = false;
+    startBtn.textContent = "Start Journey";
+  }
+}
+
+startBtn.addEventListener('click', () => {
+  const from = fromSelect.value;
+  const to = toSelect.value;
+
+  if (!from || !to){
+    setStatus("Please select both a starting and destination station.", true);
+    return;
+  }
+  if (from === to){
+    setStatus("Starting and destination stations cannot be the same. Please choose a different destination.", true);
+    return;
+  }
+
+  const route = buildRoute(from, to);
+  if (!route || route.length < 2){
+    setStatus("No route found between the selected stations.", true);
+    return;
+  }
+
+  // Draw / redraw the highlighted selected route
+  if (selectedRouteLayer) map.removeLayer(selectedRouteLayer);
+  selectedRouteLayer = L.polyline(route.map(s => [s.lat, s.lng]), {
+    color: "#f59e0b", weight: 6, opacity: 0.9
+  }).addTo(map);
+  map.fitBounds(selectedRouteLayer.getBounds(), { padding: [40, 40] });
+
+  // Place / move the metro marker to the starting station
+  if (metroMarker) map.removeLayer(metroMarker);
+  metroMarker = L.marker([route[0].lat, route[0].lng], { icon: metroIcon, zIndexOffset: 1000 })
+    .addTo(map);
+
+  setStatus(`Journey started: ${from} → ${to} (${route.length} stations)`, false);
+  startBtn.disabled = true;
+  startBtn.textContent = "Journey in progress…";
+
+  MetroDataProvider.setRoute(route);
+  MetroDataProvider.start(applyState);
+});
+
+/* Default preview state so the info cards aren't empty on first load */
+document.getElementById('currentStation').textContent = "Dapodi";
+document.getElementById('nextStation').textContent = "Bopodi";
+document.getElementById('stationsRemaining').textContent = "5";
+document.getElementById('estimatedTime').textContent = "12 minutes";
+document.getElementById('progressFill').style.width = "55%";
+document.getElementById('progressPercent').textContent = "55%";
+</script>
+
+</body>
+</html>

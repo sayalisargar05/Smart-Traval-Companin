@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flight Status · Airport Assistant</title>
+<style>
+  :root{
+    --bg-top:#0d1420;
+    --bg-bottom:#060a12;
+    --card:#131f2e;
+    --card-soft:#1a2a3d;
+    --accent-a:#22D3EE;
+    --accent-b:#0EA5E9;
+    --text-primary:#eef6fb;
+    --text-secondary:#93a9bd;
+    --border:#22384d;
+    --ontime:#4ade80;
+    --delayed:#ff5c7a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:#000;
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+  .phone{
+    width:377px;
+    min-height:868px;
+    background:linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color:var(--text-primary);
+    padding:24px 20px 40px;
+    position:relative;
+  }
+  .status-bar{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:15px; font-weight:600; margin-bottom:18px;
+  }
+  .status-icons{display:flex; gap:6px; align-items:center; font-size:12px; opacity:.8;}
+
+  .header{display:flex; align-items:center; gap:14px; margin-bottom:22px;}
+  .back-btn{
+    width:40px; height:40px; border-radius:12px;
+    background:var(--card-soft); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; flex-shrink:0;
+  }
+  .header .title{font-size:19px; font-weight:700;}
+  .header .sub{font-size:12.5px; color:var(--text-secondary); margin-top:2px;}
+
+  .form-card{
+    background:var(--card-soft);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:20px;
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block; font-size:12.5px; font-weight:600;
+    color:var(--text-secondary); margin-bottom:8px;
+  }
+  .field select, .field input{
+    width:100%;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    color:var(--text-primary);
+    font-size:14px;
+    outline:none;
+    appearance:none;
+  }
+  .field select:focus, .field input:focus{ border-color:var(--accent-a); }
+  .field .select-wrap{position:relative;}
+  .field .select-wrap svg{
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    pointer-events:none;
+  }
+
+  .submit-btn{
+    width:100%;
+    margin-top:6px;
+    background:linear-gradient(120deg, var(--accent-a), var(--accent-b));
+    border:none;
+    border-radius:14px;
+    padding:15px;
+    color:#fff;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:0 12px 26px -10px rgba(91,61,240,.65);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .submit-btn:disabled{ opacity:.6; cursor:not-allowed; }
+
+  .result-card{
+    margin-top:20px;
+    border-radius:20px;
+    padding:22px;
+    text-align:center;
+    display:none;
+    border:1px solid var(--border);
+  }
+  .result-card.show{display:block;}
+  .result-card.on-time{ background:linear-gradient(135deg, rgba(74,222,128,.14), rgba(27,23,51,.6)); }
+  .result-card.delayed{ background:linear-gradient(135deg, rgba(255,92,122,.14), rgba(27,23,51,.6)); }
+  .result-icon{
+    width:56px; height:56px; border-radius:50%;
+    margin:0 auto 14px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .on-time .result-icon{ background:rgba(74,222,128,.18); }
+  .delayed .result-icon{ background:rgba(255,92,122,.18); }
+  .result-label{font-size:12px; color:var(--text-secondary); font-weight:600; letter-spacing:.05em; text-transform:uppercase;}
+  .result-value{font-size:22px; font-weight:800; margin-top:6px;}
+  .on-time .result-value{ color:var(--ontime); }
+  .delayed .result-value{ color:var(--delayed); }
+  .result-note{font-size:12.5px; color:var(--text-secondary); margin-top:8px;}
+
+  .error-msg{
+    display:none;
+    margin-top:14px;
+    background:rgba(255,92,122,.12);
+    border:1px solid rgba(255,92,122,.35);
+    color:#ffb3c1;
+    font-size:12.5px;
+    padding:12px 14px;
+    border-radius:12px;
+  }
+  .error-msg.show{ display:block; }
+
+  .spinner{
+    width:16px; height:16px;
+    border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff;
+    border-radius:50%;
+    animation:spin .7s linear infinite;
+    display:none;
+  }
+  .spinner.show{ display:inline-block; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">●●●&nbsp;&nbsp;📶&nbsp;&nbsp;🔋</div>
+  </div>
+
+  <div class="header">
+    <div class="back-btn" onclick="window.location.href='/home'">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#eef6fb" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+    </div>
+    <div>
+      <div class="title">Flight Status</div>
+      <div class="sub">Fill in your flight details to check status</div>
+    </div>
+  </div>
+
+  <form class="form-card" id="statusForm">
+
+    <div class="field">
+      <label for="airline">Airline</label>
+      <div class="select-wrap">
+        <select id="airline" required>
+          <option value="" disabled selected>Select airline</option>
+          <option>IndiGo</option>
+          <option>Air India</option>
+          <option>SpiceJet</option>
+          <option>Vistara</option>
+          <option>Akasa Air</option>
+        </select>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a9bd" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="source">Source</label>
+      <div class="select-wrap">
+        <select id="source" required>
+          <option value="" disabled selected>Select source city</option>
+          <option>Pune</option>
+          <option>Mumbai</option>
+          <option>Delhi</option>
+          <option>Bengaluru</option>
+          <option>Hyderabad</option>
+        </select>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a9bd" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="destination">Destination</label>
+      <div class="select-wrap">
+        <select id="destination" required>
+          <option value="" disabled selected>Select destination city</option>
+          <option>Pune</option>
+          <option>Mumbai</option>
+          <option>Delhi</option>
+          <option>Bengaluru</option>
+          <option>Hyderabad</option>
+        </select>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a9bd" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="weather">Weather</label>
+      <div class="select-wrap">
+        <select id="weather" required>
+          <option value="" disabled selected>Select weather condition</option>
+          <option>Clear</option>
+          <option>Cloudy</option>
+          <option>Rain</option>
+          <option>Fog</option>
+          <option>Storm</option>
+        </select>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93a9bd" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submitBtn">
+      <span class="spinner" id="spinner"></span>
+      <span id="btnLabel">Check Status</span>
+    </button>
+  </form>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-icon" id="resultIcon"></div>
+    <div class="result-label">Predicted Status</div>
+    <div class="result-value" id="resultValue">—</div>
+    <div class="result-note" id="resultNote"></div>
+  </div>
+
+</div>
+
+<script>
+  // Same origin as the FastAPI app, so this works whether you're on
+  // localhost or a deployed domain.
+  const PREDICT_API_URL = "/api/predict-flight";
+
+  const form = document.getElementById("statusForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const spinner = document.getElementById("spinner");
+  const btnLabel = document.getElementById("btnLabel");
+  const errorMsg = document.getElementById("errorMsg");
+  const resultCard = document.getElementById("resultCard");
+  const resultIcon = document.getElementById("resultIcon");
+  const resultValue = document.getElementById("resultValue");
+  const resultNote = document.getElementById("resultNote");
+
+  const ON_TIME_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const DELAYED_ICON = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff5c7a" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`;
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorMsg.classList.remove("show");
+    resultCard.classList.remove("show", "on-time", "delayed");
+
+    const payload = {
+      airline: document.getElementById("airline").value,
+      source: document.getElementById("source").value,
+      destination: document.getElementById("destination").value,
+      weather: document.getElementById("weather").value,
+    };
+
+    submitBtn.disabled = true;
+    spinner.classList.add("show");
+    btnLabel.textContent = "Checking...";
+
+    try {
+      const res = await fetch(PREDICT_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => null);
+        throw new Error(errBody?.detail || "Server returned an error");
+      }
+
+      const data = await res.json();
+      // No classification happens here — the backend already decided
+      // is_delayed. This function only renders whatever it was told.
+      showResult(data);
+    } catch (err) {
+      errorMsg.textContent =
+        "Couldn't get a prediction: " + err.message +
+        ". Make sure the FastAPI server (main.py) is running.";
+      errorMsg.classList.add("show");
+    } finally {
+      submitBtn.disabled = false;
+      spinner.classList.remove("show");
+      btnLabel.textContent = "Check Status";
+    }
+  });
+
+  function showResult(data) {
+    // data = { prediction, is_delayed, delay_risk_percent, primary_factor }
+    // is_delayed is computed entirely server-side in main.py.
+    const statusClass = data.is_delayed ? "delayed" : "on-time";
+    resultCard.classList.add("show", statusClass);
+    resultIcon.innerHTML = data.is_delayed ? DELAYED_ICON : ON_TIME_ICON;
+    resultValue.textContent = data.prediction;
+    resultNote.textContent = data.is_delayed
+      ? "Your flight is predicted to be delayed. Please check with your airline for updates."
+      : "Your flight is predicted to depart on schedule.";
+  }
+</script>
+</body>
+</html>

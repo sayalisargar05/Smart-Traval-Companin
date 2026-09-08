@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wallet — Traveller</title>
+<style>
+  :root{
+    --cyan:#2ec8f2;
+    --blue:#3d7bf5;
+    --bg:#05070d;
+    --card:#111826;
+    --card-soft:#0d1320;
+    --line:#1f2938;
+    --text:#f2f5fa;
+    --slate:#7c8aa3;
+    --good:#3fe0a0;
+    --danger:#ff6767;
+    --gradient: linear-gradient(135deg, var(--blue), var(--cyan));
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:#000;
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+  .phone{
+    width:412px;
+    height:857px;
+    border-radius:32px;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(46,200,242,0.10), transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(61,123,245,0.10), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    padding:24px 16px 60px;
+    position:relative;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    box-sizing:border-box;
+  }
+  .app{width:100%;max-width:460px;}
+
+  .topbar{display:flex; align-items:center; gap:12px; margin-bottom:24px;}
+  .back{
+    width:36px;height:36px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--slate);cursor:pointer;flex-shrink:0;
+    text-decoration:none;
+  }
+  .back:hover{border-color:var(--cyan); color:var(--cyan);}
+  .back svg{width:18px;height:18px; pointer-events:none;}
+  .topbar h2{font-size:17px;margin:0;font-weight:700;}
+
+  .balance-card{
+    background:var(--gradient); border-radius:22px; padding:26px 22px;
+    margin-bottom:22px; box-shadow:0 20px 44px rgba(46,200,242,0.25);
+    color:#04101a;
+  }
+  .balance-card .lbl{font-size:11px;font-weight:800;letter-spacing:1px;opacity:.75;text-transform:uppercase;}
+  .balance-card .amt{font-size:36px;font-weight:800;margin-top:6px;}
+  .balance-card .limit-lbl{font-size:11px;font-weight:700;opacity:.7;margin-top:6px;}
+
+  .section-label{font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin:0 2px 12px;}
+
+  .msg{
+    font-size:12.5px;border-radius:10px;padding:10px 12px;margin-top:12px;display:none;line-height:1.5;
+  }
+  .msg.success{display:block;background:rgba(63,224,160,0.08);border:1px solid rgba(63,224,160,0.3);color:var(--good);}
+  .msg.error{display:block;background:rgba(255,103,103,0.08);border:1px solid rgba(255,103,103,0.3);color:var(--danger);}
+
+  /* ---------- Bank account (new) ---------- */
+  .bank-section{margin-top:0;}
+  .bank-card{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px;
+    margin-bottom:14px;
+  }
+  .bank-icon{
+    width:40px;height:40px;border-radius:11px;flex-shrink:0;
+    background:rgba(61,123,245,0.14); display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .bank-mid{flex:1; min-width:0;}
+  .bank-name{font-size:13.5px;font-weight:700;color:var(--text);}
+  .bank-num{font-size:11.5px;color:var(--slate); margin-top:2px;}
+  .bank-bal{font-size:13px;color:var(--good); margin-top:4px; font-weight:800;}
+
+  .bank-add-row{display:flex; gap:10px; align-items:stretch;}
+  .bank-add-row input{
+    flex:1; padding:12px 14px; border-radius:12px; border:1.5px solid var(--line);
+    font-size:14px; color:var(--text); background:var(--card-soft); outline:none;
+  }
+  .bank-add-row input:focus{border-color:var(--cyan);}
+  .bank-add-row button{
+    padding:0 18px; border:none; border-radius:12px; background:var(--gradient);
+    color:#04101a; font-size:13.5px; font-weight:800; cursor:pointer; white-space:nowrap;
+  }
+  .bank-add-row button:disabled{opacity:.4;cursor:not-allowed;}
+
+  /* Transactions */
+  .txn-section{margin-top:30px;}
+  .txn-list{
+    display:flex; flex-direction:column; gap:10px;
+    max-height:340px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding-right:4px;
+  }
+  .txn-list::-webkit-scrollbar{ width:5px; }
+  .txn-list::-webkit-scrollbar-thumb{ background:var(--line); border-radius:10px; }
+  .txn-list::-webkit-scrollbar-track{ background:transparent; }
+  .txn-empty{
+    font-size:13px; color:var(--slate); background:var(--card-soft); border:1px dashed var(--line);
+    border-radius:14px; padding:22px; text-align:center;
+  }
+  .txn-card{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px;
+  }
+  .txn-icon{
+    width:38px; height:38px; border-radius:11px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+  }
+  .txn-icon.metro{ background:rgba(46,200,242,0.12); }
+  .txn-icon.flight{ background:rgba(61,123,245,0.14); }
+  .txn-icon.topup{ background:rgba(63,224,160,0.12); }
+  .txn-mid{flex:1; min-width:0;}
+  .txn-title{font-size:13.5px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .txn-sub{font-size:11.5px; color:var(--slate); margin-top:2px;}
+  .txn-amt{font-size:14px; font-weight:800; flex-shrink:0;}
+  .txn-amt.debit{color:var(--danger);}
+  .txn-amt.credit{color:var(--good);}
+
+  .history-note{font-size:11.5px;color:var(--slate);text-align:center;margin-top:22px;}
+</style>
+</head>
+<body>
+<div class="phone">
+<div class="app">
+  <div class="topbar">
+    <a class="back" href="/home" id="backBtn" aria-label="Go to Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <h2>Wallet</h2>
+  </div>
+
+  <div class="balance-card">
+    <div class="lbl">Available Balance</div>
+    <div class="amt" id="balanceAmt">₹—</div>
+    <div class="limit-lbl" id="limitLbl">Wallet limit: ₹50,000</div>
+  </div>
+
+  <!-- ---------- Linked Bank Account (new) ---------- -->
+  <div class="bank-section">
+    <p class="section-label">LINKED BANK ACCOUNT</p>
+    <div id="bankSection"></div>
+    <div class="msg" id="bankMsg"></div>
+  </div>
+
+  <div class="txn-section">
+    <p class="section-label">RECENT TRANSACTIONS</p>
+    <div class="txn-list" id="txnList">
+      <div class="txn-empty">No transactions yet. Book a metro or flight ticket, or add money, to see it here.</div>
+    </div>
+  </div>
+
+  <p class="history-note">This balance and history are shared across flight and metro bookings.</p>
+</div>
+</div>
+
+<script>
+if (window.location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.createElement('div');
+    box.textContent = 'Please run this project through FastAPI at http://127.0.0.1:8000. Do not open the HTML file directly.';
+    box.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;top:12px;padding:12px 14px;border-radius:12px;background:#2b1020;color:#fff;font:600 13px Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);';
+    document.body.appendChild(box);
+  });
+}
+
+  const WALLET_LIMIT = 50000;
+
+  function showBankMsg(text, type) {
+    const el = document.getElementById('bankMsg');
+    el.className = 'msg ' + type;
+    el.textContent = text;
+
+    setTimeout(() => {
+      el.className = 'msg';
+    }, 3000);
+  }
+
+  async function refreshDisplay() {
+    try {
+      const response = await fetch('/api/wallet', {
+        method: 'GET',
+        credentials: 'include'
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || data.error || 'Unable to load wallet.');
+      }
+
+      document.getElementById('balanceAmt').textContent =
+        `₹${Number(data.balance).toLocaleString('en-IN')}`;
+
+      return Number(data.balance);
+
+    } catch (error) {
+      console.error('Wallet error:', error);
+
+      document.getElementById('balanceAmt').textContent = '₹—';
+
+      showBankMsg(
+        error.message || 'Unable to load wallet.',
+        'error'
+      );
+
+      return 0;
+    }
+  }
+
+  function iconFor(type) {
+    if (type === 'metro') {
+      return { cls: 'metro', glyph: '🚇' };
+    }
+
+    if (type === 'flight') {
+      return { cls: 'flight', glyph: '✈️' };
+    }
+
+    if (type === 'refund') {
+      return { cls: 'topup', glyph: '↩️' };
+    }
+
+    return { cls: 'topup', glyph: '➕' };
+  }
+
+  function formatDate(iso) {
+    try {
+      const d = new Date(iso);
+
+      return (
+        d.toLocaleDateString(
+          'en-IN',
+          {
+            day: '2-digit',
+            month: 'short'
+          }
+        )
+        + ' · ' +
+        d.toLocaleTimeString(
+          [],
+          {
+            hour: '2-digit',
+            minute: '2-digit'
+          }
+        )
+      );
+
+    } catch (e) {
+      return '';
+    }
+  }
+
+  async function renderTransactions() {
+    const container = document.getElementById('txnList');
+
+    try {
+      const response = await fetch(
+        '/api/wallet/transactions',
+        {
+          method: 'GET',
+          credentials: 'include'
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail ||
+          data.error ||
+          'Unable to load transactions.'
+        );
+      }
+
+      const list = data.transactions || [];
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="txn-empty">
+            No transactions yet. Book a metro or flight ticket,
+            or add money, to see it here.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(t => {
+        const icon = iconFor(
+          t.source === 'refund' ? 'refund' : (t.type === 'topup' ? 'topup' : t.source)
+        );
+
+        const isCredit = t.type === 'topup';
+
+        const sign = isCredit ? '+' : '−';
+
+        let sub = 'Wallet transaction';
+
+        if (t.source === 'refund') {
+          sub = 'Ticket refund';
+        } else if (isCredit) {
+          sub = 'Added from bank';
+        } else if (t.source === 'metro') {
+          sub = 'Metro ticket';
+        } else if (t.source === 'flight') {
+          sub = 'Flight ticket';
+        }
+
+        return `
+          <div class="txn-card">
+            <div class="txn-icon ${icon.cls}">
+              ${icon.glyph}
+            </div>
+
+            <div class="txn-mid">
+              <div class="txn-title">
+                ${t.title}
+              </div>
+
+              <div class="txn-sub">
+                ${sub} · ${formatDate(t.date)}
+              </div>
+            </div>
+
+            <div class="txn-amt ${isCredit ? 'credit' : 'debit'}">
+              ${sign}₹${Number(t.amount).toLocaleString('en-IN')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (error) {
+      console.error(
+        'Transaction loading error:',
+        error
+      );
+
+      container.innerHTML = `
+        <div class="txn-empty">
+          Unable to load transactions.
+        </div>
+      `;
+    }
+  }
+
+  const BANK_ACCOUNT = {
+    bankName: 'HDFC Bank',
+    accNum: '5062104521',
+    ifsc: 'HDFC0001234'
+  };
+
+  function maskAccountNumber(num) {
+    const s = String(num);
+
+    if (s.length <= 4) {
+      return '•••• ' + s;
+    }
+
+    return '•••• ' + s.slice(-4);
+  }
+
+  function renderBankSection() {
+    const container =
+      document.getElementById('bankSection');
+
+    container.innerHTML = `
+      <div class="bank-card">
+        <div class="bank-icon">🏦</div>
+
+        <div class="bank-mid">
+          <div class="bank-name">
+            ${BANK_ACCOUNT.bankName}
+          </div>
+
+          <div class="bank-num">
+            A/C ${maskAccountNumber(BANK_ACCOUNT.accNum)}
+            · ${BANK_ACCOUNT.ifsc}
+          </div>
+
+          <div class="bank-bal">
+            Linked Bank Account
+          </div>
+        </div>
+      </div>
+
+      <div class="bank-add-row">
+        <input
+          type="number"
+          id="bankAddAmt"
+          placeholder="Amount to add from bank"
+          min="1"
+          step="1"
+        >
+
+        <button
+          id="bankAddBtn"
+          type="button"
+        >
+          Add from Bank
+        </button>
+      </div>
+    `;
+
+    document
+      .getElementById('bankAddBtn')
+      .addEventListener(
+        'click',
+        addMoneyFromBank
+      );
+  }
+
+  async function addMoneyFromBank() {
+    const input =
+      document.getElementById('bankAddAmt');
+
+    const button =
+      document.getElementById('bankAddBtn');
+
+    const amount =
+      parseInt(input.value, 10);
+
+    if (!amount || amount <= 0) {
+      showBankMsg(
+        'Please enter a valid amount.',
+        'error'
+      );
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Adding...';
+
+    try {
+      const response = await fetch(
+        '/api/wallet/add-money',
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            amount: amount,
+            source: 'bank'
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.detail ||
+          data.error ||
+          'Unable to add money.'
+        );
+      }
+
+      await refreshDisplay();
+      await renderTransactions();
+
+      input.value = '';
+
+      showBankMsg(
+        `₹${amount.toLocaleString('en-IN')} added successfully.`,
+        'success'
+      );
+
+    } catch (error) {
+      console.error(
+        'Add money error:',
+        error
+      );
+
+      showBankMsg(
+        error.message ||
+        'Unable to add money.',
+        'error'
+      );
+
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Add from Bank';
+    }
+  }
+
+  document
+    .getElementById('backBtn')
+    .addEventListener(
+      'click',
+      function(e) {
+        e.preventDefault();
+        window.location.href = '/home';
+      }
+    );
+
+  async function initializeWallet() {
+    renderBankSection();
+
+    await refreshDisplay();
+
+    await renderTransactions();
+  }
+
+  initializeWallet();
+</script>
+</body>
+</html>

@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Pune Metro — e-Ticket</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root {
+    --cyan: #2ec8f2;
+    --cyan-dim: #1c8fb0;
+    --blue: #3d7bf5;
+    --bg: #05070d;
+    --bg-soft: #0a0e17;
+    --card: #111826;
+    --card-soft: #0d1320;
+    --line: #1f2938;
+    --text: #f2f5fa;
+    --slate: #7c8aa3;
+    --danger: #ff6767;
+    --good: #3fe0a0;
+
+    --gradient: linear-gradient(
+        135deg,
+        var(--blue),
+        var(--cyan)
+    );
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    background:
+        radial-gradient(
+            circle at 15% 0%,
+            rgba(46,200,242,0.10),
+            transparent 45%
+        ),
+        radial-gradient(
+            circle at 85% 10%,
+            rgba(61,123,245,0.10),
+            transparent 40%
+        ),
+        var(--bg);
+
+    color: var(--text);
+
+    padding: 24px 14px 60px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    min-height: 100vh;
+}
+
+.app {
+    width: 100%;
+    max-width: 460px;
+}
+
+/* TOP BAR */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.back {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+
+    background: var(--card);
+    border: 1px solid var(--line);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--slate);
+    cursor: pointer;
+
+    text-decoration: none;
+}
+
+.back:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.back svg {
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+}
+
+/* BRAND */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 20px;
+
+    justify-content: center;
+}
+
+.brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+
+    background: var(--gradient);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #04101a;
+    font-weight: 800;
+    font-size: 16px;
+
+    box-shadow: 0 0 20px rgba(46,200,242,0.35);
+}
+
+.brand h1 {
+    font-size: 18px;
+    margin: 0;
+    letter-spacing: .2px;
+}
+
+.brand span {
+    display: block;
+
+    font-size: 10.5px;
+    color: var(--cyan);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* CARD */
+
+.card {
+    background: var(--card);
+
+    border: 1px solid var(--line);
+    border-radius: 20px;
+
+    padding: 20px;
+
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+
+    margin-bottom: 16px;
+}
+
+.field {
+    margin-bottom: 14px;
+}
+
+.field label {
+    font-size: 11px;
+    font-weight: 700;
+
+    color: var(--slate);
+
+    text-transform: uppercase;
+    letter-spacing: .6px;
+
+    margin-bottom: 6px;
+
+    display: block;
+}
+
+/* SELECT */
+
+select {
+    width: 100%;
+
+    padding: 12px 14px;
+
+    border-radius: 12px;
+
+    border: 1.5px solid var(--line);
+
+    font-size: 15px;
+
+    color: var(--text);
+    background: var(--card-soft);
+
+    appearance: none;
+
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c8aa3' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+
+select:focus {
+    outline: none;
+
+    border-color: var(--cyan);
+
+    box-shadow:
+        0 0 0 3px rgba(46,200,242,0.15);
+}
+
+option {
+    background: var(--card-soft);
+    color: var(--text);
+}
+
+/* SWAP */
+
+.swap-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: -4px 0 10px;
+}
+
+.swap-btn {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+
+    border: 1.5px solid var(--line);
+
+    background: var(--card-soft);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    color: var(--slate);
+
+    transition:
+        transform .15s ease,
+        border-color .15s ease,
+        color .15s ease;
+}
+
+.swap-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+
+    transform: rotate(180deg);
+}
+
+/* TOGGLE */
+
+.toggle-group {
+    display: flex;
+    gap: 8px;
+}
+
+.toggle-btn {
+    flex: 1;
+
+    padding: 10px;
+
+    border-radius: 12px;
+
+    border: 1.5px solid var(--line);
+
+    background: var(--card-soft);
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: var(--slate);
+
+    cursor: pointer;
+}
+
+.toggle-btn.active {
+    border-color: var(--cyan);
+
+    background: var(--gradient);
+
+    color: #04101a;
+}
+
+/* PREVIEW */
+
+.preview {
+    font-size: 12.5px;
+
+    color: var(--slate);
+
+    background: var(--card-soft);
+
+    border: 1px solid var(--line);
+
+    border-radius: 12px;
+
+    padding: 10px 12px;
+
+    margin-bottom: 14px;
+
+    line-height: 1.5;
+
+    min-height: 20px;
+}
+
+/* BADGES */
+
+.badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    padding: 2px 9px 2px 6px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    color: #04101a;
+
+    margin-right: 4px;
+}
+
+.badge.purple {
+    background:
+        linear-gradient(
+            135deg,
+            #8b5cf6,
+            #3d7bf5
+        );
+
+    color: #fff;
+}
+
+.badge.aqua {
+    background: var(--gradient);
+}
+
+.badge .dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: rgba(4,16,26,0.6);
+}
+
+.warn {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+/* BUTTON */
+
+.generate-btn {
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: var(--gradient);
+
+    color: #04101a;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    letter-spacing: .3px;
+
+    box-shadow:
+        0 10px 24px rgba(46,200,242,0.25);
+}
+
+.generate-btn:disabled {
+    opacity: .4;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+/* TICKET */
+
+.ticket {
+    display: none;
+}
+
+.ticket.show {
+    display: block;
+}
+
+.ticket-card {
+    background: var(--card);
+
+    border: 1px solid var(--line);
+
+    border-radius: 22px;
+
+    padding: 22px 20px 6px;
+
+    box-shadow:
+        0 20px 44px rgba(0,0,0,0.4);
+
+    text-align: center;
+}
+
+/* QR */
+
+.qr-wrap {
+    border: 1.5px solid var(--line);
+
+    border-radius: 16px;
+
+    padding: 16px;
+
+    background: #fff;
+
+    display: inline-block;
+
+    margin-bottom: 14px;
+}
+
+#qrcode {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+#qrcode img {
+    image-rendering: pixelated;
+}
+
+.ticket-no {
+    font-size: 14px;
+
+    color: var(--cyan);
+
+    font-weight: 700;
+
+    margin-bottom: 4px;
+
+    letter-spacing: .3px;
+}
+
+.scan-note {
+    font-size: 12.5px;
+
+    color: var(--slate);
+
+    margin-bottom: 16px;
+}
+
+hr.dash {
+    border: none;
+
+    border-top: 1.5px dashed var(--line);
+
+    margin: 0 0 16px;
+}
+
+/* ROUTE */
+
+.route-line {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    text-align: left;
+
+    margin-bottom: 16px;
+}
+
+.route-line .stn {
+    flex: 1;
+}
+
+.route-line .stn.to {
+    text-align: right;
+}
+
+.route-line .stn label,
+.grid label {
+    font-size: 11px;
+
+    color: var(--slate);
+
+    text-transform: uppercase;
+
+    letter-spacing: .5px;
+
+    font-weight: 700;
+}
+
+.route-line .stn .name {
+    font-size: 16px;
+
+    font-weight: 700;
+
+    margin-top: 3px;
+
+    color: var(--text);
+}
+
+.route-arrow {
+    color: var(--cyan);
+
+    padding: 0 12px;
+
+    font-size: 18px;
+}
+
+.interchange-note {
+    background: rgba(46,200,242,0.08);
+
+    border: 1px solid rgba(46,200,242,0.3);
+
+    color: var(--cyan);
+
+    font-size: 12.5px;
+
+    border-radius: 10px;
+
+    padding: 8px 12px;
+
+    margin: -6px 0 16px;
+
+    text-align: left;
+}
+
+/* GRID */
+
+.grid {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 16px;
+
+    text-align: left;
+
+    margin-bottom: 18px;
+}
+
+.grid .val {
+    font-size: 15px;
+
+    font-weight: 700;
+
+    margin-top: 3px;
+
+    color: var(--text);
+}
+
+/* FOOTER */
+
+.footer-actions {
+    display: flex;
+
+    gap: 10px;
+
+    margin-top: 4px;
+
+    padding-bottom: 18px;
+}
+
+.footer-actions button {
+    flex: 1;
+
+    padding: 11px;
+
+    border-radius: 10px;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: var(--card-soft);
+
+    border: 1px solid var(--line);
+
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    border-color: var(--cyan);
+
+    color: var(--cyan);
+}
+
+.note-small {
+    font-size: 11px;
+
+    color: var(--slate);
+
+    text-align: center;
+
+    margin-top: 6px;
+}
+
+/* WALLET */
+
+.wallet-chip {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    justify-content: center;
+
+    background: var(--card-soft);
+
+    border: 1px solid var(--line);
+
+    border-radius: 14px;
+
+    padding: 9px 16px;
+
+    margin-bottom: 16px;
+
+    font-size: 12.5px;
+
+    color: var(--slate);
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.wallet-chip:hover {
+    border-color: var(--cyan);
+}
+
+.wallet-icon {
+    font-size: 15px;
+}
+
+.wallet-amt {
+    margin-left: auto;
+
+    color: var(--cyan);
+
+    font-weight: 800;
+
+    font-size: 14px;
+}
+
+/* MODAL */
+
+.modal-overlay {
+    display: none;
+
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(2,4,9,0.65);
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 16px;
+
+    z-index: 50;
+
+    backdrop-filter: blur(2px);
+}
+
+.modal-overlay.show {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+
+    max-width: 380px;
+
+    background: var(--card);
+
+    border: 1px solid var(--line);
+
+    border-radius: 20px;
+
+    padding: 22px;
+
+    box-shadow:
+        0 24px 60px rgba(0,0,0,0.5);
+}
+
+.modal-header {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+}
+
+.modal-header .wallet-icon {
+    width: 38px;
+
+    height: 38px;
+
+    border-radius: 12px;
+
+    background: var(--gradient);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 18px;
+
+    flex-shrink: 0;
+}
+
+.modal-title {
+    font-size: 15px;
+
+    font-weight: 800;
+}
+
+.modal-sub {
+    font-size: 12px;
+
+    color: var(--slate);
+
+    margin-top: 2px;
+}
+
+.modal-amount-row {
+    background: var(--card-soft);
+
+    border: 1px solid var(--line);
+
+    border-radius: 14px;
+
+    padding: 14px 16px;
+
+    text-align: center;
+
+    margin-bottom: 12px;
+}
+
+.modal-amount-row label {
+    font-size: 11px;
+
+    color: var(--slate);
+
+    text-transform: uppercase;
+
+    letter-spacing: .6px;
+
+    font-weight: 700;
+}
+
+.modal-amount {
+    font-size: 26px;
+
+    font-weight: 800;
+
+    color: var(--text);
+
+    margin-top: 4px;
+}
+
+.modal-msg {
+    font-size: 12.5px;
+
+    border-radius: 10px;
+
+    padding: 10px 12px;
+
+    margin-bottom: 12px;
+
+    min-height: 0;
+
+    display: none;
+
+    line-height: 1.5;
+}
+
+.modal-msg.success {
+    display: block;
+
+    background: rgba(46,200,242,0.08);
+
+    border: 1px solid rgba(46,200,242,0.3);
+
+    color: var(--cyan);
+}
+
+.modal-msg.error {
+    display: block;
+
+    background: rgba(255,103,103,0.08);
+
+    border: 1px solid rgba(255,103,103,0.3);
+
+    color: var(--danger);
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+
+        <a
+            class="back"
+            href="/home"
+            id="backBtn"
+            aria-label="Go to Home"
+        >
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+            >
+                <path d="M15 6l-6 6 6 6"/>
+            </svg>
+
+        </a>
+
+    </div>
+
+
+    <!-- BRAND -->
+    <div class="brand">
+
+        <div class="brand-badge">
+            M
+        </div>
+
+        <div>
+            <h1>Pune Metro</h1>
+            <span>BOOK YOUR TICKET</span>
+        </div>
+
+    </div>
+
+
+    <!-- WALLET -->
+    <div
+        class="wallet-chip"
+        id="walletChip"
+    >
+
+        <span class="wallet-icon">👛</span>
+
+        <span>Wallet Balance</span>
+
+        <span
+            class="wallet-amt"
+            id="walletAmt"
+        >
+            ₹—
+        </span>
+
+    </div>
+
+
+    <!-- BOOKING CARD -->
+    <div
+        class="card"
+        id="bookingCard"
+    >
+
+        <!-- FROM -->
+        <div class="field">
+
+            <label for="from">
+                From Station
+            </label>
+
+            <select id="from"></select>
+
+        </div>
+
+
+        <!-- SWAP -->
+        <div class="swap-row">
+
+            <button
+                class="swap-btn"
+                id="swapBtn"
+                title="Swap stations"
+                aria-label="Swap stations"
+            >
+                ⇅
+            </button>
+
+        </div>
+
+
+        <!-- TO -->
+        <div class="field">
+
+            <label for="to">
+                To Station
+            </label>
+
+            <select id="to"></select>
+
+        </div>
+
+
+        <!-- JOURNEY TYPE -->
+        <div class="field">
+
+            <label>
+                Journey Type
+            </label>
+
+            <div class="toggle-group">
+
+                <button
+                    class="toggle-btn active"
+                    type="button"
+                    data-journey="Single"
+                >
+                    Single
+                </button>
+
+                <button
+                    class="toggle-btn"
+                    type="button"
+                    data-journey="Return"
+                >
+                    Return
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- PASSENGERS -->
+        <div class="field">
+
+            <label for="passengers">
+                Number of Passengers
+            </label>
+
+            <select id="passengers">
+
+                <option value="1">
+                    1 Passenger
+                </option>
+
+                <option value="2">
+                    2 Passengers
+                </option>
+
+                <option value="3">
+                    3 Passengers
+                </option>
+
+                <option value="4">
+                    4 Passengers
+                </option>
+
+                <option value="5">
+                    5 Passengers
+                </option>
+
+                <option value="6">
+                    6 Passengers
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- PREVIEW -->
+        <div
+            class="preview"
+            id="preview"
+        >
+            Select two different stations to see your route.
+        </div>
+
+
+        <!-- PAY BUTTON -->
+        <button
+            class="generate-btn"
+            id="genBtn"
+        >
+            Proceed to Pay
+        </button>
+
+    </div>
+
+
+    <!-- PAYMENT MODAL -->
+    <div
+        class="modal-overlay"
+        id="paymentOverlay"
+    >
+
+        <div class="modal-card">
+
+            <div class="modal-header">
+
+                <span class="wallet-icon">
+                    👛
+                </span>
+
+                <div>
+
+                    <div class="modal-title">
+                        Pay with Wallet
+                    </div>
+
+                    <div class="modal-sub">
+                        Balance:
+                        <span id="modalBalance">
+                            ₹—
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-amount-row">
+
+                <label>
+                    Amount Payable
+                </label>
+
+                <div
+                    class="modal-amount"
+                    id="modalAmount"
+                >
+                    ₹0
+                </div>
+
+            </div>
+
+
+            <div
+                class="modal-msg"
+                id="modalMsg"
+            ></div>
+
+
+            <div
+                class="footer-actions"
+                style="margin-top:6px;"
+            >
+
+                <button
+                    class="btn-secondary"
+                    id="cancelPayBtn"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    class="generate-btn"
+                    id="payNowBtn"
+                    style="flex:1;"
+                >
+                    Pay Now
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- GENERATED TICKET -->
+    <div
+        class="ticket"
+        id="ticket"
+    >
+
+        <div class="ticket-card">
+
+            <!-- QR -->
+            <div class="qr-wrap">
+
+                <div id="qrcode"></div>
+
+            </div>
+
+
+            <div
+                class="ticket-no"
+                id="ticketNo"
+            ></div>
+
+
+            <div class="scan-note">
+                Scan this QR code at entry &amp; exit gate
+            </div>
+
+
+            <hr class="dash">
+
+
+            <!-- ROUTE -->
+            <div class="route-line">
+
+                <div class="stn">
+
+                    <label>
+                        From
+                    </label>
+
+                    <div
+                        class="name"
+                        id="fromName"
+                    ></div>
+
+                </div>
+
+
+                <div class="route-arrow">
+                    ⇄
+                </div>
+
+
+                <div class="stn to">
+
+                    <label>
+                        To
+                    </label>
+
+                    <div
+                        class="name"
+                        id="toName"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="lineBadges"
+                style="text-align:left;margin:-8px 0 14px;"
+            ></div>
+
+
+            <div id="interchangeNote"></div>
+
+
+            <!-- DETAILS -->
+            <div class="grid">
+
+                <div>
+                    <label>
+                        Platform No
+                    </label>
+
+                    <div
+                        class="val"
+                        id="platformVal"
+                    ></div>
+                </div>
+
+
+                <div>
+                    <label>
+                        Equipment Id
+                    </label>
+
+                    <div
+                        class="val"
+                        id="equipVal"
+                    ></div>
+                </div>
+
+
+                <div>
+                    <label>
+                        Journey Type
+                    </label>
+
+                    <div
+                        class="val"
+                        id="journeyVal"
+                    ></div>
+                </div>
+
+
+                <div>
+                    <label>
+                        Passengers
+                    </label>
+
+                    <div
+                        class="val"
+                        id="passengerVal"
+                    ></div>
+                </div>
+
+
+                <div>
+                    <label>
+                        Valid Upto
+                    </label>
+
+                    <div
+                        class="val"
+                        id="validVal"
+                    ></div>
+                </div>
+
+
+                <div>
+                    <label>
+                        Distance
+                    </label>
+
+                    <div
+                        class="val"
+                        id="distVal"
+                    ></div>
+                </div>
+
+
+                <div>
+                    <label>
+                        Total Fare
+                    </label>
+
+                    <div
+                        class="val"
+                        id="fareVal"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="footer-actions">
+
+                <button
+                    class="btn-secondary"
+                    id="ticketsBtn"
+                >
+                    View My Tickets
+                </button>
+
+                <button
+                    class="btn-secondary"
+                    id="newTicketBtn"
+                >
+                    Book Another
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="note-small">
+            Demo ticket generated for illustration — not valid for actual travel.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+if (window.location.protocol === 'file:') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const box = document.createElement('div');
+    box.textContent = 'Please run this project through FastAPI at http://127.0.0.1:8000. Do not open the HTML file directly.';
+    box.style.cssText = 'position:fixed;z-index:99999;left:12px;right:12px;top:12px;padding:12px 14px;border-radius:12px;background:#2b1020;color:#fff;font:600 13px Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);';
+    document.body.appendChild(box);
+  });
+}
+
+
+/* =========================================================
+   STORAGE KEYS
+========================================================= */
+
+const API_BASE = '';
+
+async function apiJSON(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: 'include',
+        headers: {
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+        },
+        ...options
+    });
+
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.error || 'Server request failed.');
+    }
+    return data;
+}
+
+async function getWalletBalance() {
+    const data = await apiJSON('/api/wallet');
+    return Number(data.balance || 0);
+}
+
+async function refreshWalletChip() {
+    const bal = await getWalletBalance();
+    const el = document.getElementById('walletAmt');
+    if (el) el.textContent = `₹${bal.toLocaleString('en-IN')}`;
+    return bal;
+}
+
+refreshWalletChip().catch(console.error);
+/* =========================================================
+   STATION DATA
+========================================================= */
+
+const STATIONS = [
+
+    {
+        name: 'PCMC',
+        line: 'purple'
+    },
+
+    {
+        name: 'Bhosari',
+        line: 'purple'
+    },
+
+    {
+        name: 'Kasarwadi',
+        line: 'purple'
+    },
+
+    {
+        name: 'Dapodi',
+        line: 'purple'
+    },
+
+    {
+        name: 'Khadki',
+        line: 'purple'
+    },
+
+    {
+        name: 'Shivajinagar',
+        line: 'purple'
+    },
+
+    {
+        name: 'Civil Court',
+        line: 'purple,aqua'
+    },
+
+    {
+        name: 'Budhwar Peth',
+        line: 'purple'
+    },
+
+    {
+        name: 'Mandai',
+        line: 'purple'
+    },
+
+    {
+        name: 'Swargate',
+        line: 'purple'
+    },
+
+    {
+        name: 'Vanaz',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Anand Nagar',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Nal Stop',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Deccan Gymkhana',
+        line: 'aqua'
+    },
+
+    {
+        name: 'PMC',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Pune Railway Station',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Ruby Hall Clinic',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Yerawada',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Kalyani Nagar',
+        line: 'aqua'
+    },
+
+    {
+        name: 'Ramwadi',
+        line: 'aqua'
+    }
+
+];
+
+
+/* =========================================================
+   POPULATE STATIONS
+========================================================= */
+
+const fromSel =
+    document.getElementById('from');
+
+const toSel =
+    document.getElementById('to');
+
+
+STATIONS.forEach(
+    function(station, index) {
+
+        const option1 =
+            document.createElement('option');
+
+        option1.value = index;
+
+        option1.textContent =
+            station.name;
+
+        fromSel.appendChild(
+            option1
+        );
+
+
+        const option2 =
+            document.createElement('option');
+
+        option2.value = index;
+
+        option2.textContent =
+            station.name;
+
+        toSel.appendChild(
+            option2
+        );
+
+    }
+);
+
+
+fromSel.value = 0;
+
+toSel.value = 9;
+
+
+/* =========================================================
+   JOURNEY TYPE
+========================================================= */
+
+let journeyType = 'Single';
+
+
+document
+    .querySelectorAll('.toggle-btn')
+    .forEach(
+        function(btn) {
+
+            btn.addEventListener(
+                'click',
+                function() {
+
+                    document
+                        .querySelectorAll('.toggle-btn')
+                        .forEach(
+                            function(b) {
+
+                                b.classList.remove(
+                                    'active'
+                                );
+
+                            }
+                        );
+
+
+                    btn.classList.add(
+                        'active'
+                    );
+
+
+                    journeyType =
+                        btn.dataset.journey;
+
+
+                    updatePreview();
+
+                }
+            );
+
+        }
+    );
+
+
+/* =========================================================
+   SWAP
+========================================================= */
+
+document
+    .getElementById('swapBtn')
+    .addEventListener(
+        'click',
+        function() {
+
+            const a =
+                fromSel.value;
+
+            const b =
+                toSel.value;
+
+            fromSel.value = b;
+
+            toSel.value = a;
+
+            updatePreview();
+
+        }
+    );
+
+
+fromSel.addEventListener(
+    'change',
+    updatePreview
+);
+
+
+toSel.addEventListener(
+    'change',
+    updatePreview
+);
+
+
+document
+    .getElementById('passengers')
+    .addEventListener(
+        'change',
+        updatePreview
+    );
+
+
+/* =========================================================
+   ROUTE FUNCTIONS
+========================================================= */
+
+function linesOf(station) {
+
+    return station.line.split(',');
+
+}
+
+
+function routeInfo() {
+
+    const fromIdx =
+        parseInt(
+            fromSel.value,
+            10
+        );
+
+
+    const toIdx =
+        parseInt(
+            toSel.value,
+            10
+        );
+
+
+    const from =
+        STATIONS[fromIdx];
+
+    const to =
+        STATIONS[toIdx];
+
+
+    const sameStation =
+        fromIdx === toIdx;
+
+
+    const fromLines =
+        linesOf(from);
+
+    const toLines =
+        linesOf(to);
+
+
+    const shared =
+        fromLines.filter(
+            function(line) {
+
+                return toLines.includes(
+                    line
+                );
+
+            }
+        );
+
+
+    const needsInterchange =
+        shared.length === 0;
+
+
+    const stops =
+        Math.max(
+            1,
+            Math.abs(
+                fromIdx - toIdx
+            )
+        );
+
+
+    const distanceKm =
+        Math.round(
+            stops * 1.2 * 10
+        ) / 10;
+
+
+    const baseFare =
+        10 + stops * 5;
+
+
+    const pax =
+        parseInt(
+            document.getElementById(
+                'passengers'
+            ).value,
+            10
+        );
+
+
+    const legMultiplier =
+        journeyType === 'Return'
+            ? 2
+            : 1;
+
+
+    const totalFare =
+        baseFare *
+        pax *
+        legMultiplier;
+
+
+    return {
+
+        from,
+        to,
+
+        fromIdx,
+        toIdx,
+
+        sameStation,
+
+        needsInterchange,
+
+        stops,
+
+        distanceKm,
+
+        baseFare,
+
+        pax,
+
+        totalFare
+
+    };
+
+}
+
+
+/* =========================================================
+   PREVIEW
+========================================================= */
+
+function updatePreview() {
+
+    const preview =
+        document.getElementById(
+            'preview'
+        );
+
+
+    const genBtn =
+        document.getElementById(
+            'genBtn'
+        );
+
+
+    const r =
+        routeInfo();
+
+
+    if (r.sameStation) {
+
+        preview.innerHTML =
+            `<span class="warn">
+                Choose two different stations.
+             </span>`;
+
+
+        genBtn.disabled = true;
+
+        return;
+
+    }
+
+
+    const lineLabel =
+        function(line) {
+
+            if (line === 'purple') {
+
+                return `
+                    <span class="badge purple">
+                        <i class="dot"></i>
+                        Purple Line
+                    </span>
+                `;
+
+            }
+
+
+            return `
+                <span class="badge aqua">
+                    <i class="dot"></i>
+                    Aqua Line
+                </span>
+            `;
+
+        };
+
+
+    const fromLines =
+        linesOf(r.from)
+            .map(lineLabel)
+            .join('');
+
+
+    const interchangeMsg =
+        r.needsInterchange
+            ? `Interchange at <b>Civil Court</b>`
+            : `Direct — no interchange`;
+
+
+    preview.innerHTML = `
+
+        ${fromLines}
+
+        ${r.stops}
+        stop${r.stops > 1 ? 's' : ''}
+
+        ·
+
+        ${r.distanceKm} km
+
+        ·
+
+        ${interchangeMsg}
+
+        <br>
+
+        Fare:
+
+        ₹${r.totalFare.toLocaleString('en-IN')}
+
+        for
+
+        ${r.pax}
+
+        passenger${r.pax > 1 ? 's' : ''}
+
+        (${journeyType.toLowerCase()})
+
+    `;
+
+
+    genBtn.disabled = false;
+
+}
+
+
+updatePreview();
+
+
+/* =========================================================
+   PAYMENT
+========================================================= */
+
+let pendingRoute = null;
+
+
+document
+    .getElementById('genBtn')
+    .addEventListener(
+        'click',
+        async function() {
+
+            pendingRoute =
+                routeInfo();
+
+
+            if (
+                pendingRoute.sameStation
+            ) {
+
+                return;
+
+            }
+
+
+            document.getElementById(
+                'modalAmount'
+            ).textContent =
+                `₹${pendingRoute.totalFare.toLocaleString('en-IN')}`;
+
+
+            const modalMsg =
+                document.getElementById(
+                    'modalMsg'
+                );
+
+
+            modalMsg.className =
+                'modal-msg';
+
+
+            modalMsg.textContent =
+                '';
+
+
+            const bal =
+                await getWalletBalance();
+
+
+            document.getElementById(
+                'modalBalance'
+            ).textContent =
+                `₹${bal.toLocaleString('en-IN')}`;
+
+
+            document
+                .getElementById(
+                    'paymentOverlay'
+                )
+                .classList.add(
+                    'show'
+                );
+
+        }
+    );
+
+
+/* CANCEL PAYMENT */
+
+document
+    .getElementById('cancelPayBtn')
+    .addEventListener(
+        'click',
+        function() {
+
+            document
+                .getElementById(
+                    'paymentOverlay'
+                )
+                .classList.remove(
+                    'show'
+                );
+
+        }
+    );
+
+
+/* =========================================================
+   PAY NOW
+   The server is the source of truth for wallet balance.
+   It deducts the fare and inserts the ticket atomically.
+========================================================= */
+
+document
+    .getElementById('payNowBtn')
+    .addEventListener('click', async function() {
+
+        if (!pendingRoute) return;
+
+        const msg = document.getElementById('modalMsg');
+        const btn = document.getElementById('payNowBtn');
+
+        msg.className = 'modal-msg';
+        msg.textContent = 'Processing payment…';
+        btn.disabled = true;
+
+        try {
+            const result = await apiJSON('/api/book-ticket', {
+                method: 'POST',
+                body: JSON.stringify({
+                    from_station: pendingRoute.from.name,
+                    to_station: pendingRoute.to.name,
+                    passengers: pendingRoute.pax,
+                    journey_type: journeyType
+                })
+            });
+
+            document.getElementById('modalBalance').textContent =
+                `₹${Number(result.new_balance).toLocaleString('en-IN')}`;
+
+            msg.className = 'modal-msg success';
+            msg.textContent = 'Payment successful. Ticket saved to database.';
+
+            await refreshWalletChip();
+
+            await new Promise(resolve => setTimeout(resolve, 500));
+
+            document.getElementById('paymentOverlay').classList.remove('show');
+
+            await buildTicket(pendingRoute, result);
+
+        } catch (error) {
+            msg.className = 'modal-msg error';
+            msg.textContent = error.message;
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Pay Now';
+        }
+    });
+
+
+/* =========================================================
+   BUILD AND SAVE TICKET
+========================================================= */
+
+async function buildTicket(r, serverTicket) {
+
+    document.getElementById(
+        'bookingCard'
+    ).style.display =
+        'none';
+
+
+    document.getElementById(
+        'walletChip'
+    ).style.display =
+        'none';
+
+
+    /* Ticket ID */
+
+    const ticketId = serverTicket.ticket_no;
+
+
+    /* Platform */
+
+    const platform = serverTicket.platform || '-';
+
+
+    /* Equipment */
+
+    const equipment = serverTicket.equipment_id || '-';
+
+
+    /* Valid time */
+
+    const validUpto = new Date(serverTicket.valid_upto);
+    const validTime = validUpto.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+
+    /* =====================================================
+       CREATE TICKET OBJECT
+
+       THIS IS THE IMPORTANT NEW PART
+    ===================================================== */
+
+    const ticketData = {
+        id: ticketId,
+        type: 'metro',
+        from: r.from.name,
+        to: r.to.name,
+        journeyType: journeyType,
+        passengers: r.pax,
+        fare: serverTicket.total_fare,
+        distance: r.distanceKm,
+        platform: platform,
+        equipment: equipment,
+        validUpto: validTime,
+        date: serverTicket.issued_at,
+        needsInterchange: r.needsInterchange,
+        lines: [...new Set([
+            ...linesOf(r.from),
+            ...linesOf(r.to)
+        ])]
+    };
+
+    /* =====================================================
+       DISPLAY TICKET
+    ===================================================== */
+
+    document.getElementById(
+        'fromName'
+    ).textContent =
+        r.from.name;
+
+
+    document.getElementById(
+        'toName'
+    ).textContent =
+        r.to.name;
+
+
+    const lineLabel =
+        function(line) {
+
+            if (line === 'purple') {
+
+                return `
+                    <span class="badge purple">
+                        Purple Line
+                    </span>
+                `;
+
+            }
+
+            return `
+                <span class="badge aqua">
+                    Aqua Line
+                </span>
+            `;
+
+        };
+
+
+    document.getElementById(
+        'lineBadges'
+    ).innerHTML =
+        [
+            ...new Set(
+                [
+                    ...linesOf(r.from),
+                    ...linesOf(r.to)
+                ]
+            )
+        ]
+        .map(lineLabel)
+        .join('');
+
+
+    const interchangeEl =
+        document.getElementById(
+            'interchangeNote'
+        );
+
+
+    interchangeEl.innerHTML =
+        r.needsInterchange
+            ? `
+                <div class="interchange-note">
+                    Change lines at
+                    <b>Civil Court</b>
+                    to complete this journey.
+                </div>
+              `
+            : '';
+
+
+    document.getElementById(
+        'platformVal'
+    ).textContent =
+        platform;
+
+
+    document.getElementById(
+        'equipVal'
+    ).textContent =
+        equipment;
+
+
+    document.getElementById(
+        'journeyVal'
+    ).textContent =
+        journeyType;
+
+
+    document.getElementById(
+        'passengerVal'
+    ).textContent =
+        r.pax;
+
+
+    document.getElementById(
+        'validVal'
+    ).textContent =
+        validTime;
+
+
+    document.getElementById(
+        'distVal'
+    ).textContent =
+        `${r.distanceKm} km`;
+
+
+    document.getElementById(
+        'fareVal'
+    ).textContent =
+        `₹${r.totalFare.toLocaleString('en-IN')}`;
+
+
+    document.getElementById(
+        'ticketNo'
+    ).textContent =
+        `TICKET ${ticketId}`;
+
+
+    /* =====================================================
+       QR CODE
+    ===================================================== */
+
+    const qrPayload = [
+
+        `TICKET:${ticketId}`,
+
+        `TYPE:METRO`,
+
+        `FROM:${r.from.name}`,
+
+        `TO:${r.to.name}`,
+
+        `JOURNEY:${journeyType}`,
+
+        `PAX:${r.pax}`,
+
+        `FARE:${r.totalFare}`,
+
+        `DATE:${ticketData.date}`
+
+    ].join('|');
+
+
+    const qrEl =
+        document.getElementById(
+            'qrcode'
+        );
+
+
+    qrEl.innerHTML = '';
+
+
+    new QRCode(
+        qrEl,
+        {
+
+            text: qrPayload,
+
+            width: 150,
+
+            height: 150,
+
+            colorDark: '#0b1220',
+
+            colorLight: '#ffffff',
+
+            correctLevel:
+                QRCode.CorrectLevel.M
+
+        }
+    );
+
+
+    /*
+       Show generated ticket
+    */
+
+    document
+        .getElementById(
+            'ticket'
+        )
+        .classList.add(
+            'show'
+        );
+
+}
+
+
+/* =========================================================
+   BOOK ANOTHER
+========================================================= */
+
+document
+    .getElementById('newTicketBtn')
+    .addEventListener(
+        'click',
+        function() {
+
+            document
+                .getElementById(
+                    'ticket'
+                )
+                .classList.remove(
+                    'show'
+                );
+
+
+            document.getElementById(
+                'bookingCard'
+            ).style.display =
+                'block';
+
+
+            document.getElementById(
+                'walletChip'
+            ).style.display =
+                'flex';
+
+
+            refreshWalletChip();
+
+            updatePreview();
+
+        }
+    );
+
+</script>
+
+</body>
+</html>
